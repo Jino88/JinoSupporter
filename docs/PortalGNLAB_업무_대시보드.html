@@ -134,6 +134,8 @@
     .write-report :is(p, li, td) { white-space: pre-wrap; overflow-wrap: anywhere; }
     .write-report ul { margin: 5px 0 8px; padding-left: 20px; }
     .write-report table { min-width: 370px; font-size: 13px; }
+    .write-report .write-record-table :is(th, td):first-child { white-space: nowrap; }
+    .write-report .write-record-table td:not(:last-child) { overflow-wrap: break-word; }
     .write-report caption { margin-bottom: 4px; color: var(--muted); text-align: left; }
     .write-report .table-wrap + .table-wrap { margin-top: 12px; }
     @media (max-width: 1200px) {
@@ -160,7 +162,7 @@
     @media print {
       .layout { display: block; }
       .side, #filters, #qr-filters, #qr-download, .detail-column { display: none; }
-      #write-input, #write-print, #write-empty, #write-preview > .qr-section-header, #write-overview { display: none; }
+      #write-input, #write-print, #write-preview > .qr-section-header, #write-overview { display: none; }
       .write-grid { display: block; }
       main { padding: 0; }
       .card { box-shadow: none; }
@@ -441,7 +443,6 @@
             <h2 id="write-preview-heading">REPORT 미리보기</h2>
             <button type="button" id="write-print" hidden>인쇄 / PDF 저장</button>
           </div>
-          <p class="muted" id="write-empty">분석 기록으로 REPORT를 생성하면 여기에 표시됩니다.</p>
           <article class="write-report" id="write-report" aria-labelledby="write-title" hidden>
             <header>
               <h3 id="write-title" tabindex="-1"></h3>
@@ -687,6 +688,20 @@
       const print = document.querySelector("#write-print");
       const canRequestAi = /^https?:$/.test(location.protocol);
       const dailyPpm = new Map([["2026-11-20", "210,469"], ["2026-11-19", "202,388"]]);
+      const exampleRecords = [
+        {
+          date: "2026-11-19", model: "MSU-L20S15-07_E2", cause: "Noise Defect", process: "Hearing Test",
+          evidence: "LOT A 120개 중 4개에서 잡음이 발생했습니다. 불량품 4개 중 3개는 검사 단자를 다시 체결한 뒤 재검에서 통과했습니다.",
+          analysis: "검사 단자 접촉 불량 가능성이 있습니다. 재검에서도 잡음이 남은 1개는 제품 자체의 잡음 여부를 확인해야 합니다.",
+          action: "검사 단자를 청소하고 정상 설비에서 불량품 4개를 다시 검사합니다. 잡음이 남은 제품은 음압 파형을 확인합니다."
+        },
+        {
+          date: "2026-11-20", model: "MSM-X526B-BOTTOM", cause: "Reverse Gauss", process: "GAUSS TEST",
+          evidence: "LOT B 150개 중 6개가 자극 방향 반대로 판정됐습니다. 불량품 6개 중 5개는 동일한 검사 지그에서 검출됐습니다.",
+          analysis: "특정 지그에서 검출이 몰려 지그 방향 설정이나 제품 안착 위치의 영향을 우선 확인합니다. 제품의 실제 자극 방향은 교차 검사 후 판단합니다.",
+          action: "해당 지그 사용을 중지하고 기준품으로 지그 방향을 확인합니다. 불량품 6개는 별도 지그에서 교차 검사합니다."
+        }
+      ];
 
       document.querySelector("#write-api-note").textContent = canRequestAi
         ? "AI 생성은 Portal 로그인 및 Write 권한이 필요합니다. 생성한 REPORT는 Write에 저장됩니다."
@@ -742,7 +757,7 @@
         if (list.children.length) target.append(list);
       }
 
-      function appendTable(target, caption, headings, rows) {
+      function appendTable(target, caption, headings, rows, className = "") {
         if (!headings.length || !rows.length) return;
         const wrapper = document.createElement("div");
         wrapper.className = "table-wrap";
@@ -750,6 +765,7 @@
         wrapper.setAttribute("role", "region");
         wrapper.setAttribute("aria-label", caption);
         const table = document.createElement("table");
+        table.className = className;
         table.createCaption().textContent = caption;
         const header = table.createTHead().insertRow();
         headings.forEach(heading => {
@@ -787,11 +803,11 @@
         }
       }
 
-      function renderReport(records, response) {
+      function renderReport(records, response, sourceLabel) {
         const doc = response?.doc;
         const dates = [...new Set(records.map(record => record.date))];
         const period = dates.length === 1 ? dates[0] : `${dates[0]} ~ ${dates.at(-1)}`;
-        const source = doc ? ["AI 작성", response.model].filter(Boolean).join(" · ") : "입력 기록 요약";
+        const source = sourceLabel ?? (doc ? ["AI 작성", response.model].filter(Boolean).join(" · ") : "입력 기록 요약");
         title.textContent = doc?.title || "불량 원인 분석 REPORT";
         document.querySelector("#write-meta").textContent = `${period} · ${records.length}건 · ${source}`;
         const [purpose, content, results, decision] = ["purpose", "content", "results", "decision"]
@@ -802,12 +818,14 @@
         appendText(purpose, "p", doc?.background);
         appendList(content, doc?.content ?? []);
         appendTable(content, "발생 현황 및 조사 근거", ["발생일", "모델", "불량 유형", "공정", "조사 근거"],
-          records.map(({ date, model, cause, process, evidence }) => [date, model, cause, process || "—", evidence || "—"]));
+          records.map(({ date, model, cause, process, evidence }) => [date, model, cause, process || "—", evidence || "—"]),
+          "write-record-table");
         appendTable(content, "BMES 일별 전체 PPM (참고)", ["발생일", "전체 PPM"],
           dates.filter(date => dailyPpm.has(date)).map(date => [date, dailyPpm.get(date)]));
 
         appendTable(results, "불량별 분석 결과", ["발생일", "모델", "불량 유형", "분석 결과"],
-          records.map(({ date, model, cause, analysis }) => [date, model, cause, analysis]));
+          records.map(({ date, model, cause, analysis }) => [date, model, cause, analysis]),
+          "write-record-table");
         appendMeasurements(results, doc);
         for (const table of doc?.resultTables ?? []) {
           appendTable(results, table.caption || "AI 결과 표", table.columns, table.rows);
@@ -822,7 +840,6 @@
         appendList(decision, actions.map(({ date, model, cause, action }) => `${date} · ${model} · ${cause} — ${action}`));
         if (!decision.childElementCount) appendText(decision, "p", "기록된 후속 조치가 없습니다.");
 
-        document.querySelector("#write-empty").hidden = true;
         report.hidden = false;
         print.hidden = false;
       }
@@ -900,6 +917,7 @@
       });
       print.addEventListener("click", () => window.print());
       addEntry();
+      renderReport(exampleRecords, null, "작성 예시 · 가상 조사 기록");
     })();
   </script>
   <script>
