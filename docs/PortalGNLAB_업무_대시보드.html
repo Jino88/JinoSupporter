@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PortalGNLAB | 불량 현황</title>
+  <title>[통합] 불량 조사시간 단축을 위한 BMES 불량 추이·제품 QR 검사 이력 통합 분석 AI Agent</title>
   <style>
     :root {
       --navy: #003366;
@@ -150,6 +150,31 @@
     .history-opinion h3 { margin: 14px 0 6px; color: var(--navy); font-size: 15px; }
     .history-opinion :is(ul, ol) { margin: 0; padding-left: 22px; }
     .history-opinion li + li { margin-top: 5px; }
+    .project-title { max-width: 1040px; color: var(--navy); overflow-wrap: anywhere; }
+    .project-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 12px 18px; margin: 0 0 16px; }
+    .project-summary div { padding: 8px 12px; border-left: 3px solid var(--teal); background: #f2f7fb; }
+    .project-summary dd { margin: 3px 0 0; font-weight: 700; }
+    .project-section { padding: 0; overflow: hidden; }
+    .project-section > h2, .project-section > details > summary {
+      margin: 0; padding: 12px 17px; background: #17365b; color: white; font-size: 17px; font-weight: 700;
+    }
+    .project-section summary { cursor: pointer; }
+    .project-section summary:focus-visible { outline-offset: -4px; }
+    .project-section .table-wrap:focus-visible { outline-offset: -3px; }
+    .project-fields { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(0, 4fr); margin: 0; font-size: 14px; }
+    .project-fields dt, .project-fields dd { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+    .project-fields dt { background: #f2f7fb; color: var(--navy); font-weight: 700; }
+    .project-fields dd, .project-table td { white-space: pre-line; overflow-wrap: anywhere; }
+    .project-section .project-note { margin: 0; padding: 10px 14px; }
+    .project-table { min-width: 600px; font-size: 14px; }
+    .project-table tbody th { font-weight: 600; }
+    .project-table .project-status { width: 8rem; white-space: nowrap; }
+    .project-table td:first-child, .project-table th:first-child { padding-left: 14px; }
+    .project-table td:last-child, .project-table th:last-child { padding-right: 14px; }
+    .project-table.checklist { min-width: 880px; }
+    .project-lists .card { padding: 14px; }
+    .project-lists a { color: var(--blue); font-weight: 700; }
+    .project-lists p { margin: 4px 0 0; }
     @media (max-width: 1200px) {
       .qr-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
@@ -170,6 +195,7 @@
     }
     @media (max-width: 470px) {
       .write-entry .filters { grid-template-columns: 1fr; }
+      .project-fields { grid-template-columns: 1fr; }
     }
     @media print {
       .layout { display: block; }
@@ -187,18 +213,197 @@
   <div class="layout">
     <aside class="side">
       <strong>BUJEON · GN LAB</strong>
-      <p>PortalGNLAB</p>
+      <p>GN-06 · GN-08 통합 분석</p>
       <nav aria-label="업무 메뉴">
-        <a href="#defect-status" aria-current="page">1. 불량 현황</a>
+        <a href="#project-overview" aria-current="page">과제 정의 및 진행</a>
+        <a href="#defect-status">1. 불량 현황</a>
         <a href="#qr-analysis">2. QR 분석</a>
         <a href="#defect-cause-input">3. 불량 원인 분석 입력</a>
         <a href="#defect-history">4. 불량 이력 점검</a>
       </nav>
     </aside>
     <main>
+      <p class="crumb">GN Lab / GN-06 · GN-08 / GN-06  과제 정의 및 10단계 진행</p>
+      <h1 id="project-overview" class="project-title" tabindex="-1">[통합] 불량 조사시간 단축을 위한 BMES 불량 추이·제품 QR 검사 이력 통합 분석 AI Agent</h1>
+      <p class="muted">회의 반영 2026.11.20 · 등록 · 대표 과제 GN-06 · 포함 과제 GN-08</p>
+
+      <section class="card" aria-labelledby="project-summary-heading">
+        <h2 id="project-summary-heading">과제 개요</h2>
+        <dl class="project-summary">
+          <div><dt class="muted">법인 / 부서</dt><dd>GN / GN Lab</dd></div>
+          <div><dt class="muted">담당자</dt><dd>변진호</dd></div>
+          <div><dt class="muted">목표 구분</dt><dd>Agent</dd></div>
+          <div><dt class="muted">목표 Level</dt><dd>LV4</dd></div>
+          <div><dt class="muted">현재 Level</dt><dd>평가 전</dd></div>
+        </dl>
+        <p><strong>분류 판단</strong> · 원인 후보·근거 또는 편차 원인 진단</p>
+        <p><strong>목표 기능</strong> · BMES 불량 추이를 모델·LOT·설비별로 분석하고 제품 QR 검사 이력을 연결해 이상 구간·원인 후보를 추적.</p>
+        <p class="muted">상단 목표는 등록 목록의 값입니다. 세부 정의에는 LV2~LV3 검토안이 남아 있어 현업 확인이 필요합니다. 현재 Level도 기능과 현업 검증 결과를 바탕으로 평가할 예정입니다.</p>
+      </section>
+
+      <section class="card project-section" aria-labelledby="project-flow-heading">
+        <h2 id="project-flow-heading">업무흐름 및 화면 설계</h2>
+        <dl class="project-fields">
+          <dt>개선 업무흐름</dt>
+          <dd>BMES 불량·검사 실적 수집 → 제품 QR·모델·LOT·설비 연결 → 불량 추이·집중 구간 분석 → 검사 이력 조회 → 원인 후보·근거 보고</dd>
+          <dt>판단·계산 규칙</dt>
+          <dd>업무 규칙(가정): 집계 기준 기간(일/주/월), 비교 대상(목표치 또는 전주 대비), 이상 판정 임계값은 아직 미정 — 현업 기준값 자료 보완.</dd>
+          <dt>입력·연결키</dt>
+          <dd>데이터 연결 키(가정): 모델명/LOT/일자 등 업무 키 기준으로 연결 예상. 1건의 의미, 다대일 관계, 결측 처리 원칙은 정의 보완 — P3에서 상세 자료 보완.</dd>
+          <dt>정상/오류/불확실 처리</dt>
+          <dd>정상/NG 구분(가정): 검사·실적 데이터의 정상값과 불합격(NG)값을 그대로 유지한 채 분석(NG를 오류로 삭제하지 않음). 형식 오류 데이터는 별도 오류 로그로 분리.
+정보 부족·불확실 처리(가정): 근거 부족·상충 시 &#x27;자료 보완&#x27;로 표시하고 자동 확정하지 않음. 검색/조회 실패 시 재시도 후 사람 확인 요청.</dd>
+          <dt>Dashboard 구성</dt>
+          <dd>통합 화면 구성: 불량 추이, 모델·LOT·설비별 집중 구간, 제품 QR 검색, 검사 이력 상세, 이상 분석·원인 후보·근거.</dd>
+          <dt>확인 상태</dt>
+          <dd>Dashboard: 있음 / PROCESS: 있음</dd>
+        </dl>
+        <p class="project-note muted">현재 화면은 보관된 BMES 불량 추이와 공정별 QR 검사 이력을 제공합니다. 모델·LOT·설비 연결은 목표 기능이며, 연결키와 검증 기준은 확정이 필요합니다.</p>
+      </section>
+      <div class="grid project-lists">
+        <div class="card"><a href="#defect-status">불량 현황</a><p class="muted">모델별 불량 PPM과 주요 불량 항목을 확인합니다.</p></div>
+        <div class="card"><a href="#qr-analysis">QR 분석</a><p class="muted">제품별 공정 검사 이력과 GAUSS 분포를 확인합니다.</p></div>
+        <div class="card"><a href="#defect-cause-input">불량 원인 분석 입력</a><p class="muted">조사 기록으로 불량 리포트 초안을 작성합니다.</p></div>
+        <div class="card"><a href="#defect-history">불량 이력 점검</a><p class="muted">과거 검토 기록, 원인 후보, 권장 조치의 예시를 확인합니다.</p></div>
+      </div>
+
+      <section class="card project-section" aria-labelledby="project-planning-heading">
+        <h2 id="project-planning-heading">1~3단계 기획 정의</h2>
+        <dl class="project-fields">
+          <dt>업무 문제</dt>
+          <dd>변진호 담당자가 GN GN Lab에서 &#x27;집중 불량 조기 발견을 위한 BMES 불량 추이·모델·LOT별 이상 구간 분석&#x27; 관련 업무를 현재는 수기·반복 확인으로 처리하여 소요시간과 누락·오류가 발생하는 것으로 파악됨. 실제 발생 빈도·소요시간·오류 건수는 미측정.</dd>
+          <dt>사용자·책임</dt>
+          <dd>실사용자: 변진호(GN GN Lab) / 결과검증자: GN GN Lab 파트장(지정 필요) / 현업 PI: 변진호 / 개발자: AI Agent 개발팀(배정 필요) / IT 지원: 미정 / 단계 승인자: GN GN Lab 책임자(지정 필요).</dd>
+          <dt>포함·제외 범위</dt>
+          <dd>통합 범위: GN-06, GN-08
+BMES 불량 추이를 모델·LOT·설비별로 분석하고 제품 QR 검사 이력을 연결해 이상 구간·원인 후보를 추적.</dd>
+          <dt>산출물·업무 종료</dt>
+          <dd>대상 데이터 조회·분석 후 리포트/알림(화면 또는 메신저)으로 결과 제공, 담당자가 확인·조치를 입력하면 해당 건이 종료되는 것으로 가정. 샘플 결과물 미첨부.</dd>
+          <dt>KPI·측정 기준</dt>
+          <dd>예시 산식: 처리시간 단축률 = (개선 전 평균 소요시간 − 개선 후 평균 소요시간) / 개선 전 평균 소요시간. 현재값·목표값 미측정이며 측정 담당·측정 주기는 별도 지정 필요.</dd>
+          <dt>입력 데이터</dt>
+          <dd>주요 데이터 원천(가정): BMES 데이터. 보유자는 GN GN Lab 담당 부서로 추정. 샘플 확보 여부·접근 권한·갱신주기·결측 처리 방식은 자료 보완.</dd>
+          <dt>재사용 도구·시스템</dt>
+          <dd>등록 현황: 등록 Agent: 개발중 / 기존 프로그램: 개발완료·운영중 / 등록 LV: 미판정 (2026-10-22 접수분 ID 연결, 6.통합·현업검증/진행, BMES API 대기 중). 우선 확인 사항: 대상 범위·데이터 권한·판정 기준·현업 승인자 확정. 기존 프로그램/Agent 존재 여부를 반영해 보완·연계·신규 중 선택 필요 — 현업·IT 재검토 요청.</dd>
+          <dt>사람·AI 경계</dt>
+          <dd>AI 허용 행동(가정): 조회·집계·이상탐지·초안 작성/권고. 사람 판단·승인 필요: 품질판정, 설비조건 변경, 재무·인사 등록. 금지: AI 단독 시스템 등록·확정.</dd>
+          <dt>PoC·검증 범위</dt>
+          <dd>POC 범위(가정): GN GN Lab 내 1개 라인/모델/문서군 대상, 최근 1~3개월 데이터로 시범 적용. 성공·중단 기준은 현업과 별도 확정 필요.</dd>
+          <dt>일정·의존사항</dt>
+          <dd>등록 개발 일정: 일정 미정 (작성 필요) (등록 목록 기준). 추진 구분: 실제 추진. 그 외 세부 자원·협조부서·선행 과제는 미정이며 확정 필요.</dd>
+        </dl>
+      </section>
+
+      <section class="card project-section" aria-labelledby="project-stages-heading">
+        <h2 id="project-stages-heading">10단계 진행 현황</h2>
+        <div class="table-wrap" role="region" aria-label="10단계 진행 현황 표" tabindex="0">
+          <table class="project-table">
+            <thead><tr><th scope="col">단계</th><th scope="col">개발 PROCESS</th><th scope="col">상태</th><th scope="col">판단 내용 / 남은 확인</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><th scope="row">과제 선정 및 우선순위</th><td class="project-status">검토중</td><td>등록 목적·담당은 확보. 효과·난이도·데이터 준비도와 우선순위 확정 필요.</td></tr>
+              <tr><td>2</td><th scope="row">업무 및 KPI 정의</th><td class="project-status">검토중</td><td>업무 정의 초안/접수 내용을 재점검. KPI 기준값·목표·역할 합의 필요.</td></tr>
+              <tr><td>3</td><th scope="row">최종 산출물 설계 (Dashboard)</th><td class="project-status">검토중</td><td>별도 Dashboard 확보. 화면 시안과 실제 데이터·지표·현업 합의는 구분하여 검토.</td></tr>
+              <tr><td>4</td><th scope="row">업무 Process Map</th><td class="project-status">검토중</td><td>별도 Process/정의서 확보. 정상·예외·승인·복구 시나리오와 RACI 검토.</td></tr>
+              <tr><td>5</td><th scope="row">데이터 연결 및 품질 검증</th><td class="project-status">자료 보완</td><td>착수·완료를 판단할 검증 기록 자료 보완.</td></tr>
+              <tr><td>6</td><th scope="row">Agent 기능 및 도구 설계</th><td class="project-status">자료 보완</td><td>착수·완료를 판단할 검증 기록 자료 보완.</td></tr>
+              <tr><td>7</td><th scope="row">PoC 및 기능 개발</th><td class="project-status">자료 보완</td><td>착수·완료를 판단할 검증 기록 자료 보완.</td></tr>
+              <tr><td>8</td><th scope="row">현업 실적 비교 검증 (육안검사)</th><td class="project-status">자료 보완</td><td>착수·완료를 판단할 검증 기록 자료 보완.</td></tr>
+              <tr><td>9</td><th scope="row">시범운영 및 승인</th><td class="project-status">자료 보완</td><td>착수·완료를 판단할 검증 기록 자료 보완.</td></tr>
+              <tr><td>10</td><th scope="row">정식운영 및 지속 개선</th><td class="project-status">자료 보완</td><td>착수·완료를 판단할 검증 기록 자료 보완.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card project-section" aria-labelledby="project-gates-heading">
+        <h2 id="project-gates-heading">G1~G4 전결 기록</h2>
+        <p class="project-note muted">승인권자 · 해당 법인장 또는 팀장</p>
+        <div class="table-wrap" role="region" aria-label="G1~G4 전결 기록 표" tabindex="0">
+          <table class="project-table">
+            <thead><tr><th scope="col">Gate</th><th scope="col">범위</th><th scope="col">판정</th><th scope="col">승인자</th><th scope="col">승인일</th><th scope="col">결재번호</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">G1</th><td>1~3단계</td><td>결재 미등록</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">G2</th><td>4~6단계</td><td>결재 미등록</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">G3</th><td>7~8단계</td><td>결재 미등록</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">G4</th><td>9단계</td><td>결재 미등록</td><td>—</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card project-section" aria-labelledby="project-update-heading">
+        <h2 id="project-update-heading">최근 진행 및 다음 조치</h2>
+        <dl class="project-fields">
+          <dt>최근 보고(접수 당시 체계)</dt>
+          <dd>2026-11-17
+미기재
+Dashboard 접수·검토중
+BMES 불량 PPM 일·주·월 및 모델별 조회 화면 접수. 내장 데이터 스냅샷 표시.
+2026.11.20 회의 통합: GN-06, GN-08</dd>
+          <dt>우선 보완</dt>
+          <dd>대표 과제 GN-06로 통합 추진. 하위 과제별 기존 파일·검증 결과를 연결하고 통합 화면·연결키·예외 처리 범위를 보완.</dd>
+          <dt>지원 요청</dt>
+          <dd>현업·IT 검토</dd>
+          <dt>현업/IT 검토 후 확정</dt>
+          <dd>11/17 별도 Dashboard 신규 접수; 기능 검증·단계 승인과 구분</dd>
+        </dl>
+      </section>
+
+      <section class="card project-section">
+        <details>
+          <summary>정의·설계 세부 점검 · 28개 항목</summary>
+          <h3 class="project-note">정의 점검</h3>
+        <div class="table-wrap" role="region" aria-label="정의 점검표" tabindex="0">
+          <table class="project-table checklist">
+            <thead><tr><th scope="col">점검 항목</th><th scope="col">확보 내용</th><th scope="col">점검 상태</th><th scope="col">후속 확인·보완</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">정의 01 해결할 업무 문제</th><td>변진호 담당자가 GN GN Lab에서 &#x27;집중 불량 조기 발견을 위한 BMES 불량 추이·모델·LOT별 이상 구간 분석&#x27; 관련 업무를 현재는 수기·반복 확인으로 처리하여 소요시간과 누락·오류가 발생하는 것으로 파악됨. 실제 발생 빈도·소요시간·오류 건수는 미측정.</td><td>제출: 초안 작성(현업 검증 전)</td><td>제출 14개 항목은 대부분 가정·초안. 실제 원천·필수키·임계값·KPI·정상/예외 입력/기대값·승인자·화면 합의 보완.</td></tr>
+              <tr><th scope="row">정의 02 사용자·책임자</th><td>실사용자: 변진호(GN GN Lab) / 결과검증자: GN GN Lab 파트장(지정 필요) / 현업 PI: 변진호 / 개발자: AI Agent 개발팀(배정 필요) / IT 지원: 미정 / 단계 승인자: GN GN Lab 책임자(지정 필요).</td><td>제출: 초안 작성(현업 검증 전)</td><td>담당·사용자·검증자·IT·승인자 실명과 대체 담당 합의</td></tr>
+              <tr><th scope="row">정의 03 대상·제외 범위</th><td>통합 범위: GN-06, GN-08
+BMES 불량 추이를 모델·LOT·설비별로 분석하고 제품 QR 검사 이력을 연결해 이상 구간·원인 후보를 추적.</td><td>제출: 초안 작성(현업 검증 전)</td><td>대표 대상/기간 확정 및 설비 조건 변경·생산 중단·원인 자동 확정 제외 합의</td></tr>
+              <tr><th scope="row">정의 04 결과물·업무 종료</th><td>대상 데이터 조회·분석 후 리포트/알림(화면 또는 메신저)으로 결과 제공, 담당자가 확인·조치를 입력하면 해당 건이 종료되는 것으로 가정. 샘플 결과물 미첨부.</td><td>제출: 초안 작성(현업 검증 전)</td><td>불량 추이표·이상 구간·원본 조회 조건 샘플과 업무 종료 조건 합의</td></tr>
+              <tr><th scope="row">정의 05 성과지표·기준값</th><td>예시 산식: 처리시간 단축률 = (개선 전 평균 소요시간 − 개선 후 평균 소요시간) / 개선 전 평균 소요시간. 현재값·목표값 미측정이며 측정 담당·측정 주기는 별도 지정 필요.</td><td>제출: 초안 작성(현업 검증 전)</td><td>KPI별 분자·분모·단위·기준기간·현재값·목표안·측정자 확정</td></tr>
+              <tr><th scope="row">정의 06 개발 완료와 효과 구분</th><td>개발 완료 기준(가정): 핵심 기능 정상 동작 + 샘플 데이터 정확도 임계치(예 90%) 통과. 운영 효과(시간·오류 감소)는 운영 개시 후 1~3개월 별도 측정.</td><td>제출: 초안 작성(현업 검증 전)</td><td>기능 인수 표본·허용오차와 운영 효과 측정계획을 분리 확정</td></tr>
+              <tr><th scope="row">정의 07 데이터 확보 가능성</th><td>주요 데이터 원천(가정): BMES 데이터. 보유자는 GN GN Lab 담당 부서로 추정. 샘플 확보 여부·접근 권한·갱신주기·결측 처리 방식은 자료 보완.</td><td>제출: 초안 작성(현업 검증 전)</td><td>기간·모델·공정·LOT·생산수·검사수·불량수·재검사 구분 중 실제 보유·접근 가능한 샘플 목록 확정</td></tr>
+              <tr><th scope="row">정의 08 기존 과제·도구 재사용</th><td>등록 현황: 등록 Agent: 개발중 / 기존 프로그램: 개발완료·운영중 / 등록 LV: 미판정 (2026-10-22 접수분 ID 연결, 6.통합·현업검증/진행, BMES API 대기 중). 우선 확인 사항: 대상 범위·데이터 권한·판정 기준·현업 승인자 확정. 기존 프로그램/Agent 존재 여부를 반영해 보완·연계·신규 중 선택 필요 — 현업·IT 재검토 요청.</td><td>제출: 초안 작성(현업 검증 전)</td><td>유사 과제·프로그램/API 목록 대조, 재사용·신규 범위 합의</td></tr>
+              <tr><th scope="row">정의 09 AI 필요성과 목표 수준</th><td>규칙 기반 집계·자동 알림은 자동화(스케줄러)로 처리하고, 원인 해석·우선순위 권고·이상 패턴 판단에 AI를 적용하는 것으로 가정. 현재 수준: 자동화 초기 단계 / 목표 LV: LV2~LV3(현업 확정 필요).</td><td>제출: 초안 작성(현업 검증 전)</td><td>제출 14개 항목은 대부분 가정·초안. 실제 원천·필수키·임계값·KPI·정상/예외 입력/기대값·승인자·화면 합의 보완.</td></tr>
+              <tr><th scope="row">정의 10 사람·AI의 업무 경계</th><td>AI 허용 행동(가정): 조회·집계·이상탐지·초안 작성/권고. 사람 판단·승인 필요: 품질판정, 설비조건 변경, 재무·인사 등록. 금지: AI 단독 시스템 등록·확정.</td><td>제출: 초안 작성(현업 검증 전)</td><td>쓰기·판정·외부 전송 승인 주체 및 AI 전달 허용 필드 확정</td></tr>
+              <tr><th scope="row">정의 11 위험·실패 영향</th><td>위험(가정): 오탐지 시 불필요한 현업 확인 업무 증가, 누락(미탐지) 시 품질·납기 이슈로 이어질 수 있음. 대응: 중대 조치는 사람 최종 확인을 거치고, 장애 시 기존 수동 업무로 즉시 전환.</td><td>제출: 초안 작성(현업 검증 전)</td><td>업무 영향·중단·수동 대체·복구 담당 합의</td></tr>
+              <tr><th scope="row">정의 12 최소 검증 범위</th><td>POC 범위(가정): GN GN Lab 내 1개 라인/모델/문서군 대상, 최근 1~3개월 데이터로 시범 적용. 성공·중단 기준은 현업과 별도 확정 필요.</td><td>제출: 초안 작성(현업 검증 전)</td><td>제출 14개 항목은 대부분 가정·초안. 실제 원천·필수키·임계값·KPI·정상/예외 입력/기대값·승인자·화면 합의 보완.</td></tr>
+              <tr><th scope="row">정의 13 일정·자원·의존사항</th><td>등록 개발 일정: 일정 미정 (작성 필요) (등록 목록 기준). 추진 구분: 실제 추진. 그 외 세부 자원·협조부서·선행 과제는 미정이며 확정 필요.</td><td>제출: 초안 작성(현업 검증 전)</td><td>단계별 날짜·현업/IT 투입시간·선행 데이터/API 준비 일정 합의</td></tr>
+              <tr><th scope="row">정의 14 합의·버전·지식 보관</th><td>정의서·샘플·KPI표·검토의견은 과제 ID GN-06 기준으로 Rev 관리. 승인자 서명 전 상태이며, 미해결 목록은 우선 확인 사항(&#x27;대상 범위·데이터 권한·판정 기준·현업 승인자 확정&#x27;)을 기준으로 추적.</td><td>제출: 초안 작성(현업 검증 전)</td><td>제출 14개 항목은 대부분 가정·초안. 실제 원천·필수키·임계값·KPI·정상/예외 입력/기대값·승인자·화면 합의 보완.</td></tr>
+            </tbody>
+          </table>
+        </div>
+          <h3 class="project-note">설계 점검</h3>
+        <div class="table-wrap" role="region" aria-label="설계 점검표" tabindex="0">
+          <table class="project-table checklist">
+            <thead><tr><th scope="col">점검 항목</th><th scope="col">확보 내용</th><th scope="col">점검 상태</th><th scope="col">후속 확인·보완</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">설계 01 현행 흐름과 개선 흐름</th><td>BMES 불량·검사 실적 수집 → 제품 QR·모델·LOT·설비 연결 → 불량 추이·집중 구간 분석 → 검사 이력 조회 → 원인 후보·근거 보고</td><td>제출: 초안 작성(현업 검증 전)</td><td>제출 14개 항목은 대부분 가정·초안. 실제 원천·필수키·임계값·KPI·정상/예외 입력/기대값·승인자·화면 합의 보완.</td></tr>
+              <tr><th scope="row">설계 02 시작 조건·실행 주기</th><td>시작 조건(가정): 일/주 단위 정기 배치 실행 + 이상 이벤트 발생 시 즉시 실행. 중복 실행 시 최신 실행 결과로 덮어쓰는 것으로 가정 — 현업 확정 필요.</td><td>제출: 초안 작성(현업 검증 전)</td><td>시작 조건·실행 주기·동시 실행·취소·재실행 정책 합의</td></tr>
+              <tr><th scope="row">설계 03 단계별 입력·출력</th><td>입력(가정): BMES 데이터에서 수집한 원천 데이터(필수값 미정) / 출력(가정): 분석 리포트·대시보드·알림 메시지 → 담당자 확인 단계로 연결.</td><td>제출: 초안 작성(현업 검증 전)</td><td>필드명·한글 의미·단위·필수값·허용값·다음 단계 전달 정의</td></tr>
+              <tr><th scope="row">설계 04 업무 분담·인계</th><td>수행 주체(가정): 데이터 수집·1차 분석은 AI Agent, 최종 판단·승인은 변진호 등 현업 담당자. 거절/보완 필요 시 데이터 재확인 단계로 반송.</td><td>제출: 초안 작성(현업 검증 전)</td><td>승인/반려·현업/IT 인계 지점과 담당 실명 확정</td></tr>
+              <tr><th scope="row">설계 05 업무 규칙·계산</th><td>업무 규칙(가정): 집계 기준 기간(일/주/월), 비교 대상(목표치 또는 전주 대비), 이상 판정 임계값은 아직 미정 — 현업 기준값 자료 보완.</td><td>제출: 초안 작성(현업 검증 전)</td><td>현업 기준으로 검산: 불량률=확정 불량수/확정 검사수. 검사수 0은 계산불가. 생산일·검사일을 혼용하지 않음</td></tr>
+              <tr><th scope="row">설계 06 데이터 연결 기준</th><td>데이터 연결 키(가정): 모델명/LOT/일자 등 업무 키 기준으로 연결 예상. 1건의 의미, 다대일 관계, 결측 처리 원칙은 정의 보완 — P3에서 상세 자료 보완.</td><td>제출: 초안 작성(현업 검증 전)</td><td>키 후보 모델+공정+LOT+검사일+재검사키의 존재·중복·연결 배수·누락 처리 검증</td></tr>
+              <tr><th scope="row">설계 07 정상·NG·데이터 오류</th><td>정상/NG 구분(가정): 검사·실적 데이터의 정상값과 불합격(NG)값을 그대로 유지한 채 분석(NG를 오류로 삭제하지 않음). 형식 오류 데이터는 별도 오류 로그로 분리.</td><td>제출: 초안 작성(현업 검증 전)</td><td>업무상 NG/이상과 데이터 오류의 보존·제외 기준 합의</td></tr>
+              <tr><th scope="row">설계 08 정보 부족·AI 불확실</th><td>정보 부족·불확실 처리(가정): 근거 부족·상충 시 &#x27;자료 보완&#x27;로 표시하고 자동 확정하지 않음. 검색/조회 실패 시 재시도 후 사람 확인 요청.</td><td>제출: 초안 작성(현업 검증 전)</td><td>근거 부족·상충 시 표시 문구와 추가 확인 담당 합의</td></tr>
+              <tr><th scope="row">설계 09 누락·중복·재실행</th><td>예외 처리(가정): 필수값 누락 건은 보류, 중복 등록은 최신 건 우선 또는 수동 병합, 부분 성공 시 실패 항목만 재시도. 복구 불가 건은 수동 조치 경로로 안내.</td><td>제출: 초안 작성(현업 검증 전)</td><td>제출 14개 항목은 대부분 가정·초안. 실제 원천·필수키·임계값·KPI·정상/예외 입력/기대값·승인자·화면 합의 보완.</td></tr>
+              <tr><th scope="row">설계 10 연계 장애·시간 초과</th><td>연계 장애(가정): BMES 데이터 연계 API 실패·권한 오류·지연 시 N회 재시도 후 중단, 변진호 및 IT 담당자에게 알림. 장애 중에는 기존 수동 업무로 즉시 전환.</td><td>제출: 초안 작성(현업 검증 전)</td><td>연계 오류별 중단·재시도 한도·통보·복구 담당 합의</td></tr>
+              <tr><th scope="row">설계 11 접근·실행 권한 경계</th><td>권한 경계(가정): 조회·분석 결과 열람은 관련 담당자, 등록/수정/삭제는 승인된 담당자만 가능하도록 제한 예정(상세 권한은 P4에서 설계, 인증정보는 본 문서에 기재하지 않음).</td><td>제출: 초안 작성(현업 검증 전)</td><td>조회/쓰기·개인/공용·외부 AI 전달의 권한 요구 확정</td></tr>
+              <tr><th scope="row">설계 12 결과 양식·이력</th><td>통합 화면 구성: 불량 추이, 모델·LOT·설비별 집중 구간, 제품 QR 검색, 검사 이력 상세, 이상 분석·원인 후보·근거.</td><td>제출: 초안 작성(현업 검증 전)</td><td>제출 14개 항목은 대부분 가정·초안. 실제 원천·필수키·임계값·KPI·정상/예외 입력/기대값·승인자·화면 합의 보완.</td></tr>
+              <tr><th scope="row">설계 13 사례로 흐름 검토</th><td>사례 검토(가정): 정상 사례 1건(GN GN Lab 최근 데이터 예시)과 주요 예외 1건을 입력부터 예상 결과까지 탁상 검토할 예정. 실제 검토는 미실시, P5·P6 구현 시험과 별도 진행 필요.</td><td>제출: 초안 작성(현업 검증 전)</td><td>정상 및 재검사 중복·분모 0·API 지연·기간 경계 사례의 기대값/검토자/의견 기록</td></tr>
+              <tr><th scope="row">설계 14 P3·P4 인계와 확정</th><td>P3·P4 인계(가정): 데이터 키·필드 샘플, 업무 규칙, 예외 처리, 권한 요구사항을 정리해 인계할 예정. 등록 비고(&#x27;대상 범위·데이터 권한·판정 기준·현업 승인자 확정&#x27;) 등 열린 쟁점은 인계 전 해소 필요.</td><td>제출: 초안 작성(현업 검증 전)</td><td>제출 14개 항목은 대부분 가정·초안. 실제 원천·필수키·임계값·KPI·정상/예외 입력/기대값·승인자·화면 합의 보완.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        </details>
+      </section>
+    </main>
+    <main hidden>
       <p class="crumb">GN Lab / PortalGNLAB / BMES</p>
       <h1 id="defect-status" tabindex="-1">불량 현황</h1>
-      <p class="muted">2026-09-21 ~ 2026-11-20 · 2026-11-21 07:39 기준 · 전체 집계 7개 모델</p>
+      <p class="muted">BMES 보관 데이터 · 2026-09-21 ~ 2026-11-20 · 2026-11-21 07:39 기준 · 전체 집계 7개 모델</p>
 
       <section class="card" id="filters" aria-labelledby="filter-heading">
         <h2 id="filter-heading">조회 조건</h2>
@@ -283,7 +488,7 @@
     <main hidden>
       <p class="crumb">GN Lab / PortalGNLAB / QR</p>
       <h1 id="qr-analysis" tabindex="-1">QR 분석</h1>
-      <p class="muted">AIRLEAK · BAKO · GAUSS 검사 결과를 Product ID별로 조회합니다.</p>
+      <p class="muted">보관된 AIRLEAK · BAKO · GAUSS 검사 결과를 제품 QR(Product ID)별로 조회합니다.</p>
 
       <section class="card" id="qr-filters" aria-labelledby="qr-filter-heading">
         <h2 id="qr-filter-heading">조회 조건</h2>
@@ -596,6 +801,8 @@
       return { link, heading, view: heading.closest("main") };
     });
 
+    const projectTitle = menu[0].heading.textContent;
+
     function showView(focusHeading = false) {
       const active = menu.find(({ link }) => link.hash === location.hash) ?? menu[0];
       for (const item of menu) {
@@ -603,7 +810,7 @@
         if (item === active) item.link.setAttribute("aria-current", "page");
         else item.link.removeAttribute("aria-current");
       }
-      document.title = `PortalGNLAB | ${active.heading.textContent}`;
+      document.title = active === menu[0] ? projectTitle : `PortalGNLAB | ${active.heading.textContent}`;
       if (focusHeading) {
         window.scrollTo(0, 0);
         active.heading.focus({ preventScroll: true });
