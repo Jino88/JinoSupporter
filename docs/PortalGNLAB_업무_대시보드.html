@@ -25,7 +25,8 @@
     .side strong { font-size: 19px; }
     .side p { margin: 4px 0; color: #b7d9ec; font-size: 12px; }
     .side nav { margin-top: 30px; }
-    .side a { display: block; padding: 9px; border-radius: 7px; background: #14507b; color: white; text-decoration: none; }
+    .side a { display: block; padding: 9px; border-radius: 7px; color: #e5f4ff; text-decoration: none; }
+    .side a[aria-current="page"] { background: #14507b; color: white; }
     .side a:hover { background: #1e6798; }
     main { width: 100%; min-width: 0; max-width: 1540px; margin: 0 auto; padding: 27px 35px 60px; }
     .crumb { margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
@@ -64,19 +65,41 @@
     .number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .row-note { display: block; color: var(--muted); font-size: 12px; }
     .row-detail { min-height: 30px; padding: 3px 9px; color: var(--blue); font-size: 13px; white-space: nowrap; }
+    .qr-filters .filter-field { flex: 1 1 132px; }
+    .qr-filters .qr-limit { flex: 0 1 100px; }
+    .qr-filters .qr-model { flex: 2 1 200px; }
+    .qr-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+    .qr-buttons button[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: white; }
+    .qr-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 0; }
+    .qr-stats .card { padding: 12px; }
+    .qr-stats small { display: block; }
+    .qr-section-header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 8px; }
+    .qr-section-header h2 { margin-bottom: 4px; }
+    .qr-section-header button { color: var(--blue); font-size: 13px; }
+    .qr-table { min-width: 1050px; text-align: center; font-size: 12px; white-space: nowrap; }
+    .qr-table th, .qr-table td { padding: 7px 5px; vertical-align: middle; }
+    .qr-table thead th { color: var(--navy); }
+    .qr-table tbody th { text-align: left; }
+    .qr-table .qr-time { white-space: normal; }
+    .qr-table .station-start { border-left: 1px solid var(--line); }
+    .qr-pass { color: var(--blue); font-weight: 700; }
+    .qr-empty { padding: 16px; text-align: left; white-space: normal; }
     dialog { width: min(760px, calc(100vw - 24px)); max-height: 90vh; padding: 18px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); }
     dialog::backdrop { background: #001e36ad; }
     dialog header { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
     dialog h2 { overflow-wrap: anywhere; }
     dialog h3 { margin: 16px 0 8px; font-size: 15px; }
     dialog table { min-width: 560px; }
+    @media (max-width: 1200px) {
+      .qr-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
     @media (max-width: 800px) {
       .layout { display: block; }
       .side { position: static; min-height: 0; padding: 14px; }
       .side nav { margin-top: 10px; }
       .side a { display: inline-block; }
       main { padding: 15px 12px 40px; }
-      h1 { font-size: 21px; }
+      h1 { font-size: 21px; scroll-margin-top: 14rem; }
       .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .stats .card { padding: 13px; }
       .stats b { font-size: 22px; }
@@ -84,7 +107,7 @@
     }
     @media print {
       .layout { display: block; }
-      .side, #filters, .detail-column { display: none; }
+      .side, #filters, #qr-filters, #qr-download, .detail-column { display: none; }
       main { padding: 0; }
       .card { box-shadow: none; }
       table { min-width: 0; }
@@ -99,6 +122,7 @@
       <p>PortalGNLAB</p>
       <nav aria-label="업무 메뉴">
         <a href="#defect-status" aria-current="page">1. 불량 현황</a>
+        <a href="#qr-analysis">2. QR 분석</a>
       </nav>
     </aside>
     <main>
@@ -186,6 +210,130 @@
         </div>
       </section>
     </main>
+    <main hidden>
+      <p class="crumb">GN Lab / PortalGNLAB / QR</p>
+      <h1 id="qr-analysis" tabindex="-1">QR 분석</h1>
+      <p class="muted">AIRLEAK · BAKO · GAUSS 검사 결과를 Product ID별로 조회합니다.</p>
+
+      <section class="card" id="qr-filters" aria-labelledby="qr-filter-heading">
+        <h2 id="qr-filter-heading">조회 조건</h2>
+        <div class="filters qr-filters">
+          <div class="filter-field">
+            <label for="qr-from">시작일</label>
+            <input type="date" id="qr-from" value="2026-11-15">
+          </div>
+          <div class="filter-field">
+            <label for="qr-to">종료일</label>
+            <input type="date" id="qr-to" value="2026-11-21">
+          </div>
+          <div class="qr-buttons" id="qr-ranges" role="group" aria-label="빠른 기간 선택">
+            <button type="button" data-days="1">최신일</button>
+            <button type="button" data-days="7">7일</button>
+            <button type="button" data-days="30">30일</button>
+          </div>
+          <div class="filter-field qr-limit">
+            <label for="qr-limit">최대 QR</label>
+            <select id="qr-limit">
+              <option value="10">10</option>
+              <option value="100">100</option>
+              <option value="500">500</option>
+              <option value="2000" selected>2,000</option>
+            </select>
+          </div>
+          <div class="filter-field qr-model">
+            <label for="qr-model">모델</label>
+            <select id="qr-model">
+              <option value="">전체 모델</option>
+              <option value="37">MSM-X316B · 37</option>
+            </select>
+          </div>
+          <div class="qr-buttons" id="qr-results" role="group" aria-label="검사 결과 필터">
+            <button type="button" data-result="all" aria-pressed="true">전체</button>
+            <button type="button" data-result="ng" aria-pressed="false">공정 NG</button>
+            <button type="button" data-result="complete" aria-pressed="false">3공정 완료</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats qr-stats" aria-label="11월 15일~21일 QR 전체 집계">
+        <div class="card">
+          <small class="muted">전체 QR</small>
+          <b>999</b>
+          <small class="muted">11/15 ~ 11/21 집계</small>
+        </div>
+        <div class="card">
+          <small class="muted">AIRLEAK</small>
+          <b>977</b>
+          <small class="up">NG 1 · 1,024 PPM</small>
+        </div>
+        <div class="card">
+          <small class="muted">BAKO</small>
+          <b>988</b>
+          <small class="up">NG 21 · 21,255 PPM</small>
+        </div>
+        <div class="card">
+          <small class="muted">GAUSS</small>
+          <b>518</b>
+          <small class="up">NG 2 · 3,861 PPM</small>
+        </div>
+        <div class="card">
+          <small class="muted">3공정 완료</small>
+          <b>512</b>
+          <small class="muted">세 공정 모두 검사</small>
+        </div>
+        <div class="card">
+          <small class="muted">공정 NG QR</small>
+          <b>24</b>
+          <small class="muted">한 공정 이상 NG</small>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="qr-report-heading">
+        <header class="qr-section-header">
+          <div>
+            <h2 id="qr-report-heading">QR 검사 내역</h2>
+            <p class="muted count" id="qr-count" role="status"></p>
+          </div>
+          <button type="button" id="qr-download">CSV 저장</button>
+        </header>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="공정별 QR 검사 결과 표">
+          <table class="qr-table">
+            <colgroup span="4"></colgroup>
+            <colgroup span="3"></colgroup>
+            <colgroup span="7"></colgroup>
+            <colgroup span="4"></colgroup>
+            <thead>
+              <tr>
+                <th scope="col" rowspan="2">이전 검사</th>
+                <th scope="col" rowspan="2">Product ID</th>
+                <th scope="col" rowspan="2">최종 검사 시각</th>
+                <th scope="col" rowspan="2">종합 판정</th>
+                <th scope="colgroup" colspan="3" class="station-start">AIRLEAK</th>
+                <th scope="colgroup" colspan="7" class="station-start">BAKO</th>
+                <th scope="colgroup" colspan="4" class="station-start">GAUSS</th>
+              </tr>
+              <tr>
+                <th scope="col" class="station-start">판정</th>
+                <th scope="col">측정값 (Pa/s)</th>
+                <th scope="col">검사 시각</th>
+                <th scope="col" class="station-start">판정</th>
+                <th scope="col">SPL1</th>
+                <th scope="col">SPL2</th>
+                <th scope="col">THD</th>
+                <th scope="col">ImpLimit</th>
+                <th scope="col">Imp2kHz</th>
+                <th scope="col">검사 시각</th>
+                <th scope="col" class="station-start">판정</th>
+                <th scope="col">측정값 1</th>
+                <th scope="col">측정값 2</th>
+                <th scope="col">검사 시각</th>
+              </tr>
+            </thead>
+            <tbody id="qr-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
   </div>
 
   <dialog id="detail" aria-labelledby="detail-model">
@@ -212,6 +360,29 @@
     </div>
   </dialog>
 
+  <script>
+    const menu = [...document.querySelectorAll(".side nav a")].map(link => {
+      const heading = document.getElementById(link.hash.slice(1));
+      return { link, heading, view: heading.closest("main") };
+    });
+
+    function showView(focusHeading = false) {
+      const active = menu.find(({ link }) => link.hash === location.hash) ?? menu[0];
+      for (const item of menu) {
+        item.view.hidden = item !== active;
+        if (item === active) item.link.setAttribute("aria-current", "page");
+        else item.link.removeAttribute("aria-current");
+      }
+      document.title = `PortalGNLAB | ${active.heading.textContent}`;
+      if (focusHeading) {
+        window.scrollTo(0, 0);
+        active.heading.focus({ preventScroll: true });
+      }
+    }
+
+    window.addEventListener("hashchange", () => showView(true));
+    showView();
+  </script>
   <script>
     const models = [
       {
@@ -325,6 +496,149 @@
     search.addEventListener("input", render);
     sort.addEventListener("change", render);
     render();
+  </script>
+  <script>
+    (() => {
+      const latestDay = "2026-11-21";
+      // One captured test per station. Earlier rounds are available here as counts only.
+      const qrRecords = [
+        ["286", 1, ["09:52:54", "1.3"], ["10:51:32", "108.6", "117.5", "7.65"], ["09:02:13", -18, 94]],
+        ["472", 2, ["09:53:45", "1.1"], ["10:51:32", "108.9", "117.6", "7.80"], ["09:34:34", -17, 100]],
+        ["425", 1, ["09:51:00", "1.5"], ["10:51:01", "108.2", "117.6", "7.64"], ["09:01:25", -13, 94]],
+        ["531", 1, ["09:54:30", "0.9"], ["10:51:01", "108.6", "117.7", "7.95"], ["09:33:51", -14, 100]],
+        ["378", 1, ["09:56:00", "0.5"], ["10:50:31", "108.4", "117.4", "7.95"], ["09:02:28", -17, 95]],
+        ["552", 1, ["09:54:30", "0.9"], ["10:50:31", "108.2", "117.6", "7.66"], ["09:34:45", -2, 104]],
+        ["192", 1, ["09:57:10", "0.7"], ["10:49:56", "108.2", "117.3", "7.65"], ["09:02:42", -1, 82]],
+        ["569", 1, ["09:55:17", "0.5"], ["10:49:56", "108.7", "117.8", "7.82"], ["09:34:03", -15, 102]],
+        ["139", 1, ["09:51:00", "1.5"], ["10:49:23", "109.1", "117.8", "7.65"], ["09:34:21", -21, 102]],
+        ["483", 1, ["09:55:17", "0.5"], ["10:49:23", "108.7", "117.4", "7.83"], ["09:03:13", -20, 94]],
+        ["314", 1, ["10:05:28", "1.2"], ["10:48:48", "108.3", "117.5", "7.84"], ["09:03:24", -19, 99]],
+        ["395", 1, ["10:05:28", "1.2"], ["10:48:48", "108.7", "117.1", "7.97"], ["09:02:58", -20, 98]],
+        ["602", 0, ["09:57:10", "0.7"], ["17:49:39", "108.6", "117.3", "7.88", "2026-11-20"], ["09:35:13", -14, 101]]
+      ].map(([suffix, earlier, [airTime, airValue], [bakoTime, spl1, spl2, impedance, bakoDay], [gaussTime, gauss1, gauss2]]) => ({
+        id: `J6BKAG1GD03700${suffix}`,
+        earlier,
+        tests: [
+          { time: `${latestDay} ${airTime}`, result: "OK", values: [airValue] },
+          { time: `${bakoDay ?? latestDay} ${bakoTime}`, result: "OK", values: [spl1, spl2, "CLASS1", "CLASS1", impedance] },
+          { time: `${latestDay} ${gaussTime}`, result: "OK", values: [gauss1, gauss2] }
+        ]
+      }));
+
+      const from = document.querySelector("#qr-from");
+      const to = document.querySelector("#qr-to");
+      const limit = document.querySelector("#qr-limit");
+      const model = document.querySelector("#qr-model");
+      const results = [...document.querySelectorAll("#qr-results button")];
+      const rows = document.querySelector("#qr-rows");
+      const count = document.querySelector("#qr-count");
+      const download = document.querySelector("#qr-download");
+      const stationWidths = [3, 7, 4];
+      const stationNames = ["AIRLEAK", "BAKO", "GAUSS"];
+      let resultFilter = "all";
+      let displayed = [];
+
+      function testInRange(test) {
+        const day = test.time.slice(0, 10);
+        return day >= from.value && day <= to.value;
+      }
+
+      function getRecordInRange(record) {
+        const tests = record.tests.map(test => testInRange(test) ? test : null);
+        const available = tests.filter(Boolean);
+        return {
+          ...record,
+          tests,
+          last: available.map(test => test.time).sort().at(-1),
+          complete: available.length === tests.length,
+          hasNg: available.some(test => test.result === "NG"),
+          pass: tests.every(test => test?.result === "OK")
+        };
+      }
+
+      function stationValues(test, index) {
+        return test ? [test.result, ...test.values, test.time] : Array(stationWidths[index]).fill("");
+      }
+
+      function renderRow(record) {
+        const missing = stationNames.filter((_, index) => !record.tests[index]);
+        const cells = record.tests.map((test, index) =>
+          stationValues(test, index).map((value, column) => {
+            const isTime = column === stationWidths[index] - 1;
+            const css = column === 0 ? `station-start ${value === "OK" ? "qr-pass" : value === "NG" ? "up" : "muted"}` : isTime ? "number qr-time" : "number";
+            const label = isTime ? value.slice(5) : value;
+            return `<td class="${css}">${label === "" ? "—" : label}</td>`;
+          }).join("")
+        ).join("");
+        return `<tr>
+          <td>${record.earlier ? `+${record.earlier}` : "—"}</td>
+          <th scope="row">${record.id}</th>
+          <td class="number qr-time">${record.last.slice(5)}</td>
+          <td class="${record.pass ? "qr-pass" : "up"}">${record.pass ? "PASS" : "NG"}
+            ${missing.length ? `<span class="row-note">${missing.join(" · ")} 미검사</span>` : ""}
+          </td>
+          ${cells}
+        </tr>`;
+      }
+
+      function renderQr() {
+        const validRange = from.value && to.value && from.value <= to.value;
+        const matching = validRange ? qrRecords
+          .filter(record => !model.value || record.id.slice(10, 12) === model.value)
+          .map(getRecordInRange)
+          .filter(record => record.last)
+          .filter(record => resultFilter === "all" || (resultFilter === "ng" ? record.hasNg : record.complete))
+          .sort((a, b) => b.last.localeCompare(a.last)) : [];
+        displayed = matching.slice(0, Number(limit.value));
+        const shown = displayed.length < matching.length
+          ? `${displayed.length}건 표시 · 조건에 맞는 ${matching.length}건`
+          : `상세 기록 ${displayed.length}건`;
+        count.textContent = validRange ? `${shown} / 보관 기록 ${qrRecords.length}건` : "시작일과 종료일을 올바르게 선택해 주세요.";
+        rows.innerHTML = displayed.map(renderRow).join("") ||
+          '<tr><td colspan="18" class="qr-empty">조회 조건에 맞는 상세 기록이 없습니다.</td></tr>';
+        download.disabled = displayed.length === 0;
+      }
+
+      [from, to, limit, model].forEach(control => control.addEventListener("change", renderQr));
+      for (const button of results) {
+        button.addEventListener("click", () => {
+          resultFilter = button.dataset.result;
+          results.forEach(option => option.setAttribute("aria-pressed", String(option === button)));
+          renderQr();
+        });
+      }
+      document.querySelector("#qr-ranges").addEventListener("click", event => {
+        const button = event.target.closest("button[data-days]");
+        if (!button) return;
+        const date = new Date(latestDay);
+        date.setUTCDate(date.getUTCDate() - Number(button.dataset.days) + 1);
+        from.value = date.toISOString().slice(0, 10);
+        to.value = latestDay;
+        renderQr();
+      });
+      download.addEventListener("click", () => {
+        const headers = [
+          "이전 검사", "Product ID", "최종 검사 시각", "종합 판정",
+          "AIRLEAK 판정", "AIRLEAK 측정값 (Pa/s)", "AIRLEAK 검사 시각",
+          "BAKO 판정", "BAKO SPL1", "BAKO SPL2", "BAKO THD", "BAKO ImpLimit", "BAKO Imp2kHz", "BAKO 검사 시각",
+          "GAUSS 판정", "GAUSS 측정값 1", "GAUSS 측정값 2", "GAUSS 검사 시각"
+        ];
+        const records = displayed.map(record => [
+          record.earlier, record.id, record.last, record.pass ? "PASS" : "NG",
+          ...record.tests.flatMap(stationValues)
+        ]);
+        const csv = [headers, ...records].map(record =>
+          record.map(value => `"${String(value).replaceAll('"', '""')}"`).join(",")
+        ).join("\r\n");
+        const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `qr-analysis-${from.value}_${to.value}.csv`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+      renderQr();
+    })();
   </script>
 </body>
 </html>
