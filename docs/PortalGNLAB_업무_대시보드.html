@@ -138,11 +138,23 @@
     .write-report .write-record-table td:not(:last-child) { overflow-wrap: break-word; }
     .write-report caption { margin-bottom: 4px; color: var(--muted); text-align: left; }
     .write-report .table-wrap + .table-wrap { margin-top: 12px; }
+    .history-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; }
+    .history-cases button { text-align: left; }
+    .history-cases small { display: block; font-size: 12px; }
+    .history-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 8px; }
+    .history-table { min-width: 485px; font-size: 13px; }
+    .history-table tr > :first-child { white-space: nowrap; }
+    .history-opinion { border-top: 3px solid var(--teal); }
+    .history-opinion header { margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .history-opinion header p { margin: 0; }
+    .history-opinion h3 { margin: 14px 0 6px; color: var(--navy); font-size: 15px; }
+    .history-opinion :is(ul, ol) { margin: 0; padding-left: 22px; }
+    .history-opinion li + li { margin-top: 5px; }
     @media (max-width: 1200px) {
       .qr-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (max-width: 1120px) {
-      .write-grid { grid-template-columns: 1fr; gap: 0; }
+      .write-grid, .history-grid { grid-template-columns: 1fr; gap: 0; }
     }
     @media (max-width: 800px) {
       .layout { display: block; }
@@ -180,6 +192,7 @@
         <a href="#defect-status" aria-current="page">1. 불량 현황</a>
         <a href="#qr-analysis">2. QR 분석</a>
         <a href="#defect-cause-input">3. 불량 원인 분석 입력</a>
+        <a href="#defect-history">4. 불량 이력 점검</a>
       </nav>
     </aside>
     <main>
@@ -456,6 +469,47 @@
         </section>
       </div>
     </main>
+    <main hidden>
+      <p class="crumb">GN Lab / PortalGNLAB / 품질 이력</p>
+      <h1 id="defect-history" tabindex="-1">불량 이력 점검</h1>
+      <p class="muted">예시 기록으로 발생 건별 검토 이력을 비교하고 우선 개선할 공정과 검증 기준을 확인합니다.</p>
+      <section class="card" aria-labelledby="history-cases-heading">
+        <h2 id="history-cases-heading">최근 발생한 불량</h2>
+        <div class="qr-buttons history-cases" id="history-cases" role="group" aria-labelledby="history-cases-heading"></div>
+      </section>
+      <section class="card" aria-labelledby="history-current">
+        <h2 id="history-current" role="status"></h2>
+        <p id="history-meta" class="history-meta muted"></p>
+        <p id="history-signal"></p>
+      </section>
+      <div class="grid history-grid">
+        <section class="card" aria-labelledby="history-reviews-heading">
+          <h2 id="history-reviews-heading">관련 불량 검토 이력</h2>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="관련 불량 검토 이력 표">
+            <table class="history-table">
+              <thead>
+                <tr><th scope="col">검토일 · 기록</th><th scope="col">검토 항목</th><th scope="col">검토 결과</th></tr>
+              </thead>
+              <tbody id="history-reviews"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card history-opinion" aria-labelledby="history-opinion-heading">
+          <header>
+            <h2 id="history-opinion-heading">AI 분석 의견</h2>
+            <p class="muted">예시 데이터 기반 분석 의견</p>
+          </header>
+          <h3>우선 점검할 문제 구간</h3>
+          <p id="history-priority"></p>
+          <h3>판단 근거</h3>
+          <ul id="history-evidence"></ul>
+          <h3>권장 개선 조치</h3>
+          <ol id="history-actions"></ol>
+          <h3>조치 효과 확인</h3>
+          <p id="history-check"></p>
+        </section>
+      </div>
+    </main>
   </div>
 
   <dialog id="detail" aria-labelledby="detail-model">
@@ -558,6 +612,112 @@
 
     window.addEventListener("hashchange", () => showView(true));
     showView();
+  </script>
+  <script>
+    (() => {
+      const cases = [
+        {
+          defect: "Reverse Gauss", date: "2026-11-20", model: "MSM-X526B-BOTTOM",
+          process: "GAUSS TEST", lot: "LOT B",
+          signal: "150개 중 6개가 자극 방향 반대로 판정됐습니다. 그중 5개가 G-02 검사 지그에서 검출됐습니다.",
+          reviews: [
+            ["2026-11-20", "G-03", "지그 교차 검사", "설비기술 · 확인", "G-02에서 검출된 5개를 G-01에서 재검한 결과 5개 모두 정상 판정됐습니다."],
+            ["2026-11-13", "G-02", "지그 교체 후 기준품 검증", "품질 · 확인", "G-02 교체 직후 정상 방향 기준품 10회 중 3회가 반전 판정됐습니다."],
+            ["2026-11-06", "G-01", "방향 설정 복원", "설비기술 · 조치 완료", "레시피의 방향 설정을 복원한 뒤 정상·역방향 기준품을 각각 10회 검사해 모두 올바르게 판정했습니다."]
+          ],
+          priority: "GAUSS TEST의 G-02 지그 방향 설정과 제품 안착 위치를 우선 점검하세요.",
+          evidence: [
+            "동일 제품 5개가 G-01에서 정상으로 판정됐고 G-02에서는 정상 방향 기준품도 오판정됐습니다. (G-03, G-02)",
+            "이전에는 방향 설정 복원 후 기준품 판정이 정상화됐습니다. (G-01)"
+          ],
+          actions: [
+            "설비기술 · G-02 사용을 보류하고 레시피 방향 설정을 기준값과 대조합니다. 위치결정 핀과 제품 안착 상태를 확인합니다.",
+            "품질 · LOT B 불량품 6개를 검증된 지그에서 재검합니다. 재검에서도 불량인 제품은 실제 자극 방향을 확인합니다."
+          ],
+          check: "정상·역방향 기준품을 각각 10회 검사해 오판정 0건을 확인합니다. 재가동 뒤 연속 3개 LOT에서 동일 지그에 판정 이상이 집중되는지 점검합니다."
+        },
+        {
+          defect: "Noise Defect", date: "2026-11-19", model: "MSU-L20S15-07_E2",
+          process: "Hearing Test", lot: "LOT A",
+          signal: "120개 중 4개에서 잡음이 검출됐습니다. 3개는 검사 단자 재체결 뒤 통과했고 1개는 재검에서도 잡음이 남았습니다.",
+          reviews: [
+            ["2026-11-19", "N-03", "단자 재체결 후 재검", "품질 · 확인", "불량품 4개 중 3개는 재검에서 통과했고, 나머지 1개는 동일 주파수대에서 잡음이 재현됐습니다."],
+            ["2026-11-12", "N-02", "H-03 검사 단자 점검", "설비기술 · 확인", "H-03의 접촉 핀 2개에서 오염과 복귀 지연이 관찰됐습니다."],
+            ["2026-11-05", "N-01", "단자 청소 전후 비교", "생산기술 · 조치 완료", "청소 전 기준품 20회 중 2회에 순간 잡음이 검출됐고 청소 후 20회에는 재발하지 않았습니다."]
+          ],
+          priority: "Hearing Test의 H-03 검사 단자 접촉 상태를 먼저 개선하세요. 잡음이 남은 1개는 제품 원인을 추가 조사해야 합니다.",
+          evidence: [
+            "단자 재체결만으로 4개 중 3개의 판정이 바뀌었습니다. (N-03)",
+            "같은 설비에서 핀 오염이 확인됐고 과거 청소 후 기준품 잡음이 사라졌습니다. (N-02, N-01)"
+          ],
+          actions: [
+            "설비기술 · H-03 단자를 청소하고 복귀가 느린 접촉 핀을 교체합니다. 교대 시작 시 기준품 접촉 상태를 확인합니다.",
+            "품질 · 정상 장비에서도 잡음이 남는 제품의 음압 파형을 정상 제품과 비교합니다."
+          ],
+          check: "기준품 반복 검사 20회에서 순간 잡음 0건을 확인합니다. 재가동 뒤 연속 3개 LOT의 단자 재체결 전후 판정 차이를 기록합니다."
+        },
+        {
+          defect: "High Air Leak", date: "2026-11-18", model: "MSM-X526B-TOP",
+          process: "AIR LEAK TEST", lot: "LOT C",
+          signal: "180개 중 7개가 누설 상한을 초과했습니다. 그중 6개가 L-01 지그의 두 번째 검사 위치에서 검출됐습니다.",
+          reviews: [
+            ["2026-11-18", "L-03", "검사 위치 변경 후 재검", "품질 · 확인", "두 번째 위치에서 검출된 6개를 첫 번째 위치에서 재검하자 5개가 통과했습니다."],
+            ["2026-11-11", "L-02", "차폐 기준품 누설 점검", "설비기술 · 확인", "지그의 두 번째 위치에서만 차폐 기준품의 누설값이 관리 상한을 넘었습니다."],
+            ["2026-11-04", "L-01", "실링 패드 교체", "생산기술 · 조치 완료", "마모된 패드를 교체한 뒤 차폐 기준품 10회 모두 관리 범위로 돌아왔습니다."]
+          ],
+          priority: "L-01 지그의 두 번째 검사 위치에 있는 실링 패드 마모와 압착 상태를 먼저 점검하세요.",
+          evidence: [
+            "같은 제품의 판정이 검사 위치에 따라 달랐고 차폐 기준품에서도 이상이 재현됐습니다. (L-03, L-02)",
+            "이전에는 실링 패드 교체 후 기준품 누설값이 정상화됐습니다. (L-01)"
+          ],
+          actions: [
+            "설비기술 · 두 번째 위치 사용을 보류하고 패드를 교체한 뒤 압착 높이를 점검합니다.",
+            "품질 · LOT C 불량품 7개를 검증된 위치에서 재검하고 계속 초과하는 제품은 접합부를 확인합니다."
+          ],
+          check: "차폐 기준품을 위치별로 10회 검사해 모두 관리 범위인지 확인합니다. 이후 3개 LOT에서 위치별 불량률 차이가 다시 발생하는지 점검합니다."
+        }
+      ];
+
+      const controls = document.querySelector("#history-cases");
+      const current = document.querySelector("#history-current");
+      const meta = document.querySelector("#history-meta");
+      const signal = document.querySelector("#history-signal");
+      const reviews = document.querySelector("#history-reviews");
+      const priority = document.querySelector("#history-priority");
+      const evidence = document.querySelector("#history-evidence");
+      const actions = document.querySelector("#history-actions");
+      const check = document.querySelector("#history-check");
+
+      function renderCase(record) {
+        current.textContent = `${record.defect} · ${record.model}`;
+        meta.innerHTML = `<span>발생일 ${record.date}</span><span>${record.process}</span><span>${record.lot}</span>`;
+        signal.textContent = record.signal;
+        reviews.innerHTML = record.reviews.map(([date, code, item, status, result]) => `
+          <tr>
+            <th scope="row">${date}<span class="row-note">${code}</span></th>
+            <td>${item}<span class="row-note">${status}</span></td>
+            <td>${result}</td>
+          </tr>`).join("");
+        priority.textContent = record.priority;
+        evidence.innerHTML = record.evidence.map(item => `<li>${item}</li>`).join("");
+        actions.innerHTML = record.actions.map(item => `<li>${item}</li>`).join("");
+        check.textContent = record.check;
+      }
+
+      const buttons = cases.map((record, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.innerHTML = `<strong>${record.defect}</strong><small>${record.date} · ${record.model}</small>`;
+        button.setAttribute("aria-pressed", String(index === 0));
+        button.addEventListener("click", () => {
+          for (const choice of buttons) choice.setAttribute("aria-pressed", String(choice === button));
+          renderCase(record);
+        });
+        return button;
+      });
+      controls.replaceChildren(...buttons);
+      renderCase(cases[0]);
+    })();
   </script>
   <script>
     const models = [
