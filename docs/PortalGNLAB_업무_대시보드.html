@@ -84,12 +84,29 @@
     .qr-table .station-start { border-left: 1px solid var(--line); }
     .qr-pass { color: var(--blue); font-weight: 700; }
     .qr-empty { padding: 16px; text-align: left; white-space: normal; }
+    .gauss-card { color: inherit; font: inherit; text-align: left; }
+    .gauss-card:hover { background: #f2f9ff; }
+    .gauss-link { min-height: 0; padding: 0; border: 0; background: transparent; color: var(--blue); font-weight: 700; }
+    .gauss-callout { color: var(--blue); font-size: 11px; font-weight: 700; }
     dialog { width: min(760px, calc(100vw - 24px)); max-height: 90vh; padding: 18px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); }
     dialog::backdrop { background: #001e36ad; }
     dialog header { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
     dialog h2 { overflow-wrap: anywhere; }
     dialog h3 { margin: 16px 0 8px; font-size: 15px; }
     dialog table { min-width: 560px; }
+    #gauss-dialog { width: min(1220px, calc(100vw - 24px)); background: #f2f7fb; }
+    #gauss-dialog section h3 { margin-top: 0; }
+    .gauss-window .layout { display: none; }
+    .gauss-window #gauss-dialog { position: static; width: 100%; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; }
+    .gauss-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .gauss-tools p { margin: 0; }
+    .gauss-tools .qr-buttons button { font-size: 13px; }
+    .gauss-color { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; }
+    .gauss-value { background: #0065ae; }
+    .gauss-value2 { background: #8142b5; }
+    #gauss-stats { min-width: 700px; white-space: nowrap; font-size: 13px; }
+    #gauss-stats :is(th, td) { padding: 7px; }
+    #gauss-chart { display: block; width: 100%; min-width: 810px; }
     @media (max-width: 1200px) {
       .qr-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
@@ -271,11 +288,11 @@
           <b>988</b>
           <small class="up">NG 21 · 21,255 PPM</small>
         </div>
-        <div class="card">
-          <small class="muted">GAUSS</small>
+        <button class="card gauss-card" type="button" data-open-gauss aria-haspopup="dialog" aria-label="GAUSS 산점도 열기">
+          <small class="muted">GAUSS <span class="gauss-callout">산점도 ↗</span></small>
           <b>518</b>
           <small class="up">NG 2 · 3,861 PPM</small>
-        </div>
+        </button>
         <div class="card">
           <small class="muted">3공정 완료</small>
           <b>512</b>
@@ -310,7 +327,9 @@
                 <th scope="col" rowspan="2">종합 판정</th>
                 <th scope="colgroup" colspan="3" class="station-start">AIRLEAK</th>
                 <th scope="colgroup" colspan="7" class="station-start">BAKO</th>
-                <th scope="colgroup" colspan="4" class="station-start">GAUSS</th>
+                <th scope="colgroup" colspan="4" class="station-start">
+                  <button class="gauss-link" type="button" data-open-gauss aria-haspopup="dialog" aria-label="GAUSS 산점도 열기">GAUSS ↗</button>
+                </th>
               </tr>
               <tr>
                 <th scope="col" class="station-start">판정</th>
@@ -357,6 +376,60 @@
         </thead>
         <tbody id="cause-rows"></tbody>
       </table>
+    </div>
+  </dialog>
+
+  <dialog id="gauss-dialog" aria-labelledby="gauss-heading">
+    <header>
+      <div>
+        <h2 id="gauss-heading">GAUSS 산점도</h2>
+        <p class="muted">검사일별 측정값 분포 · Value / Value 2</p>
+      </div>
+      <button id="gauss-close" type="button" autofocus>닫기</button>
+    </header>
+    <div class="card gauss-tools">
+      <p class="muted" id="gauss-scope"></p>
+      <div class="qr-buttons" role="group" aria-label="표시할 측정값">
+        <button type="button" data-gauss-series="0" aria-pressed="true"><span class="gauss-color gauss-value"></span>Value</button>
+        <button type="button" data-gauss-series="1" aria-pressed="true"><span class="gauss-color gauss-value2"></span>Value 2</button>
+      </div>
+      <div class="qr-buttons" role="group" aria-label="GAUSS 판정 필터">
+        <button type="button" data-gauss-result="all" aria-pressed="true">전체</button>
+        <button type="button" data-gauss-result="ng" aria-pressed="false">NG만</button>
+      </div>
+    </div>
+    <p class="card" id="gauss-empty" role="status" hidden></p>
+    <div id="gauss-results" hidden>
+      <section class="card" aria-labelledby="gauss-stats-heading">
+        <h3 id="gauss-stats-heading">측정값 요약</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="GAUSS 요약 통계 표">
+          <table id="gauss-stats">
+            <thead>
+              <tr>
+                <th scope="col">계열</th>
+                <th scope="col" class="number">측정 건수</th>
+                <th scope="col" class="number">평균</th>
+                <th scope="col" class="number">표준편차</th>
+                <th scope="col" class="number">중앙값</th>
+                <th scope="col" class="number">Q1</th>
+                <th scope="col" class="number">Q3</th>
+                <th scope="col" class="number">최솟값</th>
+                <th scope="col" class="number">최댓값</th>
+                <th scope="col" class="number">범위</th>
+                <th scope="col" class="number">IQR</th>
+                <th scope="col" class="number">NG · PPM</th>
+              </tr>
+            </thead>
+            <tbody id="gauss-stat-rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="gauss-chart-heading">
+        <h3 id="gauss-chart-heading">검사일별 산점도 및 분포</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="gauss-chart-heading">
+          <canvas id="gauss-chart" width="2160" height="750" role="img" aria-label="GAUSS 산점도, 정규분포 곡선 및 상자 그림"></canvas>
+        </div>
+      </section>
     </div>
   </dialog>
 
@@ -533,14 +606,31 @@
       const rows = document.querySelector("#qr-rows");
       const count = document.querySelector("#qr-count");
       const download = document.querySelector("#qr-download");
+      const gaussDialog = document.querySelector("#gauss-dialog");
+      const gaussSeries = [
+        { label: "Value", color: "#0065ae", swatch: "gauss-value", index: 0 },
+        { label: "Value 2", color: "#8142b5", swatch: "gauss-value2", index: 1 }
+      ];
+      const gaussSeriesControls = [...gaussDialog.querySelectorAll("[data-gauss-series]")];
+      const gaussResultControls = [...gaussDialog.querySelectorAll("[data-gauss-result]")];
+      const gaussChart = document.querySelector("#gauss-chart");
+      const gaussFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+      const popupParams = new URLSearchParams(location.search);
+      const gaussWindow = popupParams.get("view") === "gauss";
       const stationWidths = [3, 7, 4];
       const stationNames = ["AIRLEAK", "BAKO", "GAUSS"];
+      const gaussStation = stationNames.indexOf("GAUSS");
       let resultFilter = "all";
       let displayed = [];
+      let gaussTests = [];
 
-      function testInRange(test) {
+      function testInRange(test, start = from.value, end = to.value) {
         const day = test.time.slice(0, 10);
-        return day >= from.value && day <= to.value;
+        return day >= start && day <= end;
+      }
+
+      function matchesModel(record, modelCode) {
+        return !modelCode || record.id.slice(10, 12) === modelCode;
       }
 
       function getRecordInRange(record) {
@@ -584,7 +674,7 @@
       function renderQr() {
         const validRange = from.value && to.value && from.value <= to.value;
         const matching = validRange ? qrRecords
-          .filter(record => !model.value || record.id.slice(10, 12) === model.value)
+          .filter(record => matchesModel(record, model.value))
           .map(getRecordInRange)
           .filter(record => record.last)
           .filter(record => resultFilter === "all" || (resultFilter === "ng" ? record.hasNg : record.complete))
@@ -598,6 +688,207 @@
           '<tr><td colspan="18" class="qr-empty">조회 조건에 맞는 상세 기록이 없습니다.</td></tr>';
         download.disabled = displayed.length === 0;
       }
+
+      function describeGauss(tests, index) {
+        const values = tests.map(test => test.values[index]).sort((a, b) => a - b);
+        const n = values.length;
+        const mean = values.reduce((sum, value) => sum + value, 0) / n;
+        const variance = n === 1 ? 0 : values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (n - 1);
+        const percentile = fraction => {
+          const position = (n - 1) * fraction;
+          const low = Math.floor(position);
+          return values[low] + (values[Math.ceil(position)] - values[low]) * (position - low);
+        };
+        return {
+          n, mean, sigma: Math.sqrt(variance), min: values[0], max: values.at(-1),
+          q1: percentile(0.25), median: percentile(0.5), q3: percentile(0.75)
+        };
+      }
+
+      function drawGauss(tests, series) {
+        const ctx = gaussChart.getContext("2d");
+        ctx.setTransform(2, 0, 0, 2, 0, 0);
+        ctx.clearRect(0, 0, gaussChart.width / 2, gaussChart.height / 2);
+        const top = 32;
+        const bottom = 320;
+        const left = 56;
+        const scatterWidth = 660;
+        const distributionLeft = 755;
+        const distributionWidth = 310;
+        const minimum = Math.min(...series.map(({ min, mean, sigma }) => Math.min(min, mean - 3 * sigma)));
+        const maximum = Math.max(...series.map(({ max, mean, sigma }) => Math.max(max, mean + 3 * sigma)));
+        const step = Math.max(5, Math.ceil((maximum - minimum) / 6 / 5) * 5);
+        const low = Math.floor((minimum - 1) / step) * step;
+        const high = Math.ceil((maximum + 1) / step) * step;
+        const y = value => bottom - (value - low) / (high - low) * (bottom - top);
+        const line = (x1, y1, x2, y2, stroke) => {
+          ctx.strokeStyle = stroke;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        };
+        const label = (value, x, ordinate, align = "center", color = "#52697a") => {
+          ctx.textAlign = align;
+          ctx.fillStyle = color;
+          ctx.fillText(value, x, ordinate);
+        };
+
+        ctx.font = '13px "Malgun Gothic", sans-serif';
+        label("측정값", left, 20, "left");
+        label("정규분포 · 상자 그림", distributionLeft, 20, "left");
+        for (let tick = low; tick <= high; tick += step) {
+          line(left, y(tick), left + scatterWidth, y(tick), "#d9e7ef");
+          line(distributionLeft, y(tick), distributionLeft + distributionWidth, y(tick), "#d9e7ef");
+          label(tick, left - 9, y(tick) + 4, "right");
+        }
+        ctx.strokeStyle = "#b7cad8";
+        ctx.strokeRect(left, top, scatterWidth, bottom - top);
+        ctx.strokeRect(distributionLeft, top, distributionWidth, bottom - top);
+
+        const days = [...new Set(tests.map(test => test.time.slice(0, 10)))].sort();
+        const dayWidth = scatterWidth / days.length;
+        days.forEach((day, dayIndex) => {
+          const startX = left + dayIndex * dayWidth;
+          if (dayIndex) line(startX, top, startX, bottom, "#d9e7ef");
+          const dayTests = tests.filter(test => test.time.startsWith(day));
+          label(`${day.slice(5)} · ${dayTests.length}건`, startX + dayWidth / 2, bottom + 23);
+          series.forEach(({ index, color }, slot) => {
+            const lane = dayWidth / series.length;
+            const center = startX + (slot + 0.5) * lane;
+            const spacing = Math.min(14, lane * 0.72 / dayTests.length);
+            ctx.fillStyle = color;
+            ctx.globalAlpha = 0.7;
+            for (const [offset, test] of dayTests.entries()) {
+              ctx.beginPath();
+              ctx.arc(center + (offset - (dayTests.length - 1) / 2) * spacing, y(test.values[index]), 4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+          });
+        });
+        label("검사일", left + scatterWidth / 2, bottom + 44);
+
+        series.forEach((item, slot) => {
+          const { color, mean, sigma, min, max, q1, median, q3 } = item;
+          ctx.setLineDash([5, 4]);
+          line(left, y(mean), left + scatterWidth, y(mean), color);
+          ctx.setLineDash([]);
+          const width = distributionWidth / series.length;
+          const startX = distributionLeft + slot * width;
+          const curveX = startX + width * 0.1;
+          if (sigma > 0) {
+            ctx.strokeStyle = color;
+            ctx.beginPath();
+            for (let point = 0; point <= 90; point++) {
+              const value = low + (high - low) * point / 90;
+              const x = curveX + width * 0.37 * Math.exp(-0.5 * ((value - mean) / sigma) ** 2);
+              if (point === 0) ctx.moveTo(x, y(value));
+              else ctx.lineTo(x, y(value));
+            }
+            ctx.stroke();
+          }
+          const boxX = startX + width * 0.7;
+          line(boxX, y(min), boxX, y(max), color);
+          for (const value of [min, max]) line(boxX - 8, y(value), boxX + 8, y(value), color);
+          ctx.fillStyle = "white";
+          ctx.fillRect(boxX - 14, y(q3), 28, Math.max(1, y(q1) - y(q3)));
+          ctx.strokeStyle = color;
+          ctx.strokeRect(boxX - 14, y(q3), 28, Math.max(1, y(q1) - y(q3)));
+          line(boxX - 14, y(median), boxX + 14, y(median), color);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(boxX, y(mean), 3, 0, Math.PI * 2);
+          ctx.fill();
+          label(item.label, boxX, bottom + 23, "center", color);
+          label(`IQR ${gaussFormat.format(q3 - q1)}`, boxX, bottom + 42);
+        });
+      }
+
+      function renderGauss() {
+        const ngOnly = gaussResultControls[1].getAttribute("aria-pressed") === "true";
+        const tests = ngOnly ? gaussTests.filter(test => test.result === "NG") : gaussTests;
+        const empty = document.querySelector("#gauss-empty");
+        empty.hidden = tests.length > 0;
+        document.querySelector("#gauss-results").hidden = tests.length === 0;
+        if (!tests.length) {
+          empty.textContent = ngOnly ? "조건에 맞는 GAUSS NG 검사 기록이 없습니다." : "조건에 맞는 GAUSS 검사 기록이 없습니다.";
+          return;
+        }
+        const series = gaussSeries.filter(({ index }) =>
+          gaussSeriesControls[index].getAttribute("aria-pressed") === "true"
+        ).map(item => ({ ...item, ...describeGauss(tests, item.index) }));
+        const ngCount = tests.filter(test => test.result === "NG").length;
+        document.querySelector("#gauss-stat-rows").innerHTML = series.map(item => {
+          const { n, mean, sigma, median, q1, q3, min, max, label, swatch } = item;
+          const values = [n, mean, sigma, median, q1, q3, min, max, max - min, q3 - q1];
+          return `<tr><th scope="row"><span class="gauss-color ${swatch}"></span>${label}</th>
+            ${values.map(value => `<td class="number">${gaussFormat.format(value)}</td>`).join("")}
+            <td class="number">${format.format(ngCount)} · ${format.format(ngCount / n * 1000000)}</td></tr>`;
+        }).join("");
+        drawGauss(tests, series);
+      }
+
+      function loadGauss(params) {
+        const start = params.get("from") ?? from.value;
+        const end = params.get("to") ?? to.value;
+        const modelCode = params.get("model") ?? "";
+        const max = [...limit.options].find(option => option.value === params.get("max"))?.value ?? limit.value;
+        gaussTests = start && end && start <= end ? qrRecords
+          .filter(record => matchesModel(record, modelCode))
+          .map(record => record.tests[gaussStation])
+          .filter(test => testInRange(test, start, end))
+          .sort((a, b) => b.time.localeCompare(a.time))
+          .slice(0, Number(max)) : [];
+        const modelLabel = [...model.options].find(option => option.value === modelCode)?.textContent || "선택 모델";
+        document.querySelector("#gauss-scope").textContent =
+          `${start || "—"} ~ ${end || "—"} · ${modelLabel} · 보관 검사 ${gaussTests.length}건`;
+        for (const button of gaussSeriesControls) button.setAttribute("aria-pressed", "true");
+        for (const button of gaussResultControls) button.setAttribute("aria-pressed", String(button.dataset.gaussResult === "all"));
+        renderGauss();
+      }
+
+      for (const button of document.querySelectorAll("[data-open-gauss]")) {
+        button.addEventListener("click", () => {
+          const url = new URL(location.href);
+          const params = new URLSearchParams({ view: "gauss", from: from.value, to: to.value, model: model.value, max: limit.value });
+          url.search = params.toString();
+          url.hash = "";
+          const popup = window.open(url, "portalgnlab-gauss", "popup,width=1240,height=850");
+          if (popup) {
+            popup.focus();
+            return;
+          }
+          loadGauss(params);
+          gaussDialog.showModal();
+        });
+      }
+      for (const button of gaussSeriesControls) {
+        button.addEventListener("click", () => {
+          const pressed = button.getAttribute("aria-pressed") === "true";
+          if (pressed && gaussSeriesControls.filter(control => control.getAttribute("aria-pressed") === "true").length === 1) return;
+          button.setAttribute("aria-pressed", String(!pressed));
+          renderGauss();
+        });
+      }
+      for (const button of gaussResultControls) {
+        button.addEventListener("click", () => {
+          for (const control of gaussResultControls) control.setAttribute("aria-pressed", String(control === button));
+          renderGauss();
+        });
+      }
+      document.querySelector("#gauss-close").addEventListener("click", () => {
+        if (!gaussWindow) {
+          gaussDialog.close();
+        } else if (window.opener) {
+          window.close();
+        } else {
+          const url = new URL(location.href);
+          url.search = "";
+          url.hash = "qr-analysis";
+          location.replace(url);
+        }
+      });
 
       [from, to, limit, model].forEach(control => control.addEventListener("change", renderQr));
       for (const button of results) {
@@ -637,7 +928,14 @@
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
-      renderQr();
+      if (gaussWindow) {
+        document.body.classList.add("gauss-window");
+        document.title = "PortalGNLAB | GAUSS 산점도";
+        loadGauss(popupParams);
+        gaussDialog.show();
+      } else {
+        renderQr();
+      }
     })();
   </script>
 </body>
