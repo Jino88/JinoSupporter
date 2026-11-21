@@ -107,8 +107,40 @@
     #gauss-stats { min-width: 700px; white-space: nowrap; font-size: 13px; }
     #gauss-stats :is(th, td) { padding: 7px; }
     #gauss-chart { display: block; width: 100%; min-width: 810px; }
+    .write-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; }
+    .write-form fieldset { min-width: 0; padding: 0; border: 0; margin: 0; }
+    .write-form .write-entry { padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+    .write-entry + .write-entry { margin-top: 12px; }
+    .write-entry legend { padding: 0 5px; color: var(--navy); font-weight: 700; }
+    .write-entry legend[tabindex] { scroll-margin-top: 20px; }
+    .write-entry .filters { display: grid; grid-template-columns: minmax(124px, 2fr) minmax(0, 3fr); gap: 8px; }
+    .write-entry .filter-field { min-width: 0; }
+    .write-entry .filter-field.full { grid-column: 1 / -1; }
+    .write-form textarea {
+      width: 100%; padding: 7px 10px; border: 1px solid #b7cad8; border-radius: 6px;
+      background: white; color: inherit; font: inherit;
+    }
+    .write-form textarea { display: block; resize: vertical; }
+    .write-instruction { display: grid; gap: 5px; margin: 12px 0; color: var(--muted); font-size: 13px; }
+    .write-entry button { margin-top: 9px; }
+    #write-add { margin-top: 10px; }
+    .write-primary { border-color: var(--navy); background: var(--navy); color: white; }
+    .write-primary:hover { background: #14507b; }
+    .write-form button:disabled { cursor: default; opacity: .65; }
+    .write-state { margin: 10px 0 0; overflow-wrap: anywhere; }
+    .write-report header { padding-bottom: 8px; border-bottom: 2px solid var(--navy); }
+    .write-report h3 { margin: 0 0 5px; color: var(--navy); font-size: 19px; }
+    .write-report section h4 { margin: 16px 0 6px; padding: 5px 8px; background: #eaf4fb; color: var(--navy); }
+    .write-report :is(p, li, td) { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .write-report ul { margin: 5px 0 8px; padding-left: 20px; }
+    .write-report table { min-width: 370px; font-size: 13px; }
+    .write-report caption { margin-bottom: 4px; color: var(--muted); text-align: left; }
+    .write-report .table-wrap + .table-wrap { margin-top: 12px; }
     @media (max-width: 1200px) {
       .qr-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 1120px) {
+      .write-grid { grid-template-columns: 1fr; gap: 0; }
     }
     @media (max-width: 800px) {
       .layout { display: block; }
@@ -122,9 +154,14 @@
       .stats b { font-size: 22px; }
       .grid { grid-template-columns: 1fr; gap: 0; }
     }
+    @media (max-width: 470px) {
+      .write-entry .filters { grid-template-columns: 1fr; }
+    }
     @media print {
       .layout { display: block; }
       .side, #filters, #qr-filters, #qr-download, .detail-column { display: none; }
+      #write-input, #write-print, #write-empty, #write-preview > .qr-section-header, #write-overview { display: none; }
+      .write-grid { display: block; }
       main { padding: 0; }
       .card { box-shadow: none; }
       table { min-width: 0; }
@@ -140,6 +177,7 @@
       <nav aria-label="업무 메뉴">
         <a href="#defect-status" aria-current="page">1. 불량 현황</a>
         <a href="#qr-analysis">2. QR 분석</a>
+        <a href="#defect-cause-input">3. 불량 원인 분석 입력</a>
       </nav>
     </aside>
     <main>
@@ -352,6 +390,70 @@
           </table>
         </div>
       </section>
+    </main>
+    <main hidden>
+      <div id="write-overview">
+        <p class="crumb">GN Lab / PortalGNLAB / Write</p>
+        <h1 id="defect-cause-input" tabindex="-1">불량 원인 분석 입력</h1>
+        <p class="muted">발생일별 불량과 조사 결과를 입력해 원인 분석 REPORT를 작성합니다.</p>
+      </div>
+      <div class="grid write-grid">
+        <section class="card" id="write-input" aria-labelledby="write-input-heading">
+          <h2 id="write-input-heading">날짜별 불량 분석 기록</h2>
+          <form id="write-form" class="write-form">
+            <fieldset id="write-controls">
+              <div id="write-entries"></div>
+              <button type="button" class="row-detail" id="write-add">+ 분석 기록 추가</button>
+              <div>
+                <label class="write-instruction">AI 작성 지시 (선택)
+                  <textarea id="write-instruction" rows="2" maxlength="2000" placeholder="예: 확인된 원인과 추가 검증 항목을 구분해 작성"></textarea>
+                </label>
+                <p class="muted" id="write-api-note"></p>
+              </div>
+              <div class="qr-buttons">
+                <button type="submit" class="write-primary" id="write-generate">REPORT 생성</button>
+                <button type="submit" id="write-local" hidden>입력 내용으로 정리</button>
+              </div>
+            </fieldset>
+            <p class="muted write-state" id="write-status" role="status" aria-live="polite"></p>
+          </form>
+          <datalist id="write-models"></datalist>
+          <datalist id="write-causes"></datalist>
+          <datalist id="write-processes"></datalist>
+          <template id="write-entry-template">
+            <fieldset class="write-entry">
+              <legend tabindex="-1"></legend>
+              <div class="filters">
+                <label class="filter-field">발생일<input type="date" name="date" required></label>
+                <label class="filter-field">모델<input name="model" list="write-models" maxlength="80" required></label>
+                <label class="filter-field">불량 유형<input name="cause" list="write-causes" maxlength="80" required></label>
+                <label class="filter-field">발생 공정<input name="process" list="write-processes" maxlength="80" placeholder="공정명 또는 검사명"></label>
+                <label class="filter-field full">발생 현황·조사 근거<textarea name="evidence" rows="3" maxlength="4000" placeholder="LOT, 발생 수량, 비교 조건, 측정 결과 등"></textarea></label>
+                <label class="filter-field full">분석 결과<textarea name="analysis" rows="3" maxlength="4000" required placeholder="확인된 원인 또는 검증이 필요한 가설과 판단 근거"></textarea></label>
+                <label class="filter-field full">후속 조치 (선택)<input name="action" maxlength="500" placeholder="조치 또는 추가 검증 계획"></label>
+              </div>
+              <button type="button" class="row-detail" data-remove-entry>기록 삭제</button>
+            </fieldset>
+          </template>
+        </section>
+        <section class="card" id="write-preview" aria-labelledby="write-preview-heading">
+          <div class="qr-section-header">
+            <h2 id="write-preview-heading">REPORT 미리보기</h2>
+            <button type="button" id="write-print" hidden>인쇄 / PDF 저장</button>
+          </div>
+          <p class="muted" id="write-empty">분석 기록으로 REPORT를 생성하면 여기에 표시됩니다.</p>
+          <article class="write-report" id="write-report" aria-labelledby="write-title" hidden>
+            <header>
+              <h3 id="write-title" tabindex="-1"></h3>
+              <p id="write-meta" class="muted"></p>
+            </header>
+            <section><h4>I. 목적</h4><div id="write-purpose"></div></section>
+            <section><h4>II. 내용</h4><div id="write-content"></div></section>
+            <section><h4>III. 결과</h4><div id="write-results"></div></section>
+            <section><h4>IV. 판단 및 후속 조치</h4><div id="write-decision"></div></section>
+          </article>
+        </section>
+      </div>
     </main>
   </div>
 
@@ -569,6 +671,236 @@
     search.addEventListener("input", render);
     sort.addEventListener("change", render);
     render();
+  </script>
+  <script>
+    (() => {
+      const form = document.querySelector("#write-form");
+      const controls = document.querySelector("#write-controls");
+      const entries = document.querySelector("#write-entries");
+      const template = document.querySelector("#write-entry-template");
+      const generate = document.querySelector("#write-generate");
+      const local = document.querySelector("#write-local");
+      const instruction = document.querySelector("#write-instruction");
+      const status = document.querySelector("#write-status");
+      const report = document.querySelector("#write-report");
+      const title = document.querySelector("#write-title");
+      const print = document.querySelector("#write-print");
+      const canRequestAi = /^https?:$/.test(location.protocol);
+      const dailyPpm = new Map([["2026-11-20", "210,469"], ["2026-11-19", "202,388"]]);
+
+      document.querySelector("#write-api-note").textContent = canRequestAi
+        ? "AI 생성은 Portal 로그인 및 Write 권한이 필요합니다. 생성한 REPORT는 Write에 저장됩니다."
+        : "파일에서는 입력 내용으로 REPORT를 생성합니다. AI 작성 지시는 Portal에서 사용할 수 있습니다.";
+      instruction.disabled = !canRequestAi;
+      if (canRequestAi) {
+        generate.textContent = "AI로 REPORT 생성";
+        local.hidden = false;
+      }
+
+      function fillOptions(id, values) {
+        const list = document.getElementById(id);
+        for (const value of new Set(values)) list.append(new Option(value));
+      }
+
+      fillOptions("write-models", models.map(model => model.name));
+      fillOptions("write-causes", models.flatMap(model => model.causes.map(([cause]) => cause)));
+      fillOptions("write-processes", models.flatMap(model => model.causes.map(([, process]) => process)));
+
+      function updateEntries() {
+        [...entries.children].forEach((entry, index) => {
+          entry.querySelector("legend").textContent = "불량 기록 " + (index + 1);
+          entry.querySelector("[data-remove-entry]").hidden = entries.children.length === 1;
+        });
+      }
+
+      function markEdited() {
+        status.textContent = report.hidden ? "" : "입력 내용이 변경되었습니다. REPORT를 다시 생성하세요.";
+      }
+
+      function addEntry(focus = false) {
+        const date = entries.lastElementChild?.querySelector('[name="date"]').value || "2026-11-20";
+        const entry = template.content.firstElementChild.cloneNode(true);
+        entry.querySelector('[name="date"]').value = date;
+        entries.append(entry);
+        updateEntries();
+        if (focus) {
+          markEdited();
+          entry.querySelector("legend").focus();
+        }
+      }
+
+      function appendText(target, tag, value) {
+        if (!value) return;
+        const element = document.createElement(tag);
+        element.textContent = value;
+        target.append(element);
+      }
+
+      function appendList(target, values = []) {
+        const list = document.createElement("ul");
+        values.forEach(value => appendText(list, "li", value));
+        if (list.children.length) target.append(list);
+      }
+
+      function appendTable(target, caption, headings, rows) {
+        if (!headings.length || !rows.length) return;
+        const wrapper = document.createElement("div");
+        wrapper.className = "table-wrap";
+        wrapper.tabIndex = 0;
+        wrapper.setAttribute("role", "region");
+        wrapper.setAttribute("aria-label", caption);
+        const table = document.createElement("table");
+        table.createCaption().textContent = caption;
+        const header = table.createTHead().insertRow();
+        headings.forEach(heading => {
+          appendText(header, "th", heading || "—");
+          header.lastElementChild.scope = "col";
+        });
+        const body = table.createTBody();
+        rows.forEach(values => {
+          const row = body.insertRow();
+          headings.forEach((_, column) => {
+            row.insertCell().textContent = values[column] ?? "—";
+          });
+        });
+        wrapper.append(table);
+        target.append(wrapper);
+      }
+
+      function appendMeasurements(target, doc) {
+        const metrics = (doc?.metrics ?? []).map(metric => ({
+          label: metric.unit ? `${metric.name} (${metric.unit})` : metric.name,
+          values: new Map(metric.values.map(({ armId, value }) => [armId.toLowerCase(), value]))
+        }));
+        const groups = new Map();
+        for (const condition of doc?.conditions ?? []) {
+          const caption = condition.table || doc.resultTitle || "조건별 측정 결과";
+          if (!groups.has(caption)) groups.set(caption, []);
+          groups.get(caption).push(condition);
+        }
+        for (const [caption, conditions] of groups) {
+          const measured = metrics.filter(metric => conditions.some(condition => metric.values.has(condition.id.toLowerCase())));
+          if (!measured.length) continue;
+          appendTable(target, caption, ["날짜", "모델", "조건", ...measured.map(metric => metric.label)],
+            conditions.map(({ id, date, model, label }) =>
+              [date, model, label || id, ...measured.map(metric => metric.values.get(id.toLowerCase()) ?? "—")]));
+        }
+      }
+
+      function renderReport(records, response) {
+        const doc = response?.doc;
+        const dates = [...new Set(records.map(record => record.date))];
+        const period = dates.length === 1 ? dates[0] : `${dates[0]} ~ ${dates.at(-1)}`;
+        const source = doc ? ["AI 작성", response.model].filter(Boolean).join(" · ") : "입력 기록 요약";
+        title.textContent = doc?.title || "불량 원인 분석 REPORT";
+        document.querySelector("#write-meta").textContent = `${period} · ${records.length}건 · ${source}`;
+        const [purpose, content, results, decision] = ["purpose", "content", "results", "decision"]
+          .map(id => document.getElementById("write-" + id));
+        [purpose, content, results, decision].forEach(section => section.replaceChildren());
+
+        appendText(purpose, "p", doc?.purpose || "발생일별 불량 유형을 확인하고 조사 결과와 후속 조치를 기록합니다.");
+        appendText(purpose, "p", doc?.background);
+        appendList(content, doc?.content ?? []);
+        appendTable(content, "발생 현황 및 조사 근거", ["발생일", "모델", "불량 유형", "공정", "조사 근거"],
+          records.map(({ date, model, cause, process, evidence }) => [date, model, cause, process || "—", evidence || "—"]));
+        appendTable(content, "BMES 일별 전체 PPM (참고)", ["발생일", "전체 PPM"],
+          dates.filter(date => dailyPpm.has(date)).map(date => [date, dailyPpm.get(date)]));
+
+        appendTable(results, "불량별 분석 결과", ["발생일", "모델", "불량 유형", "분석 결과"],
+          records.map(({ date, model, cause, analysis }) => [date, model, cause, analysis]));
+        appendMeasurements(results, doc);
+        for (const table of doc?.resultTables ?? []) {
+          appendTable(results, table.caption || "AI 결과 표", table.columns, table.rows);
+          appendText(results, "p", table.source);
+        }
+        appendList(results, doc?.findings ?? []);
+
+        appendText(decision, "p", doc?.conclusion);
+        appendList(decision, doc?.limitations ?? []);
+        appendList(decision, doc?.nextActions ?? []);
+        const actions = records.filter(({ action }) => action);
+        appendList(decision, actions.map(({ date, model, cause, action }) => `${date} · ${model} · ${cause} — ${action}`));
+        if (!decision.childElementCount) appendText(decision, "p", "기록된 후속 조치가 없습니다.");
+
+        document.querySelector("#write-empty").hidden = true;
+        report.hidden = false;
+        print.hidden = false;
+      }
+
+      async function requestReport(records) {
+        const inputText = records.map(({ date, model, cause, process, evidence, analysis, action }) => [
+          `Occurrence date: ${date} | Model: ${model} | Defect: ${cause}`,
+          process && `Process: ${process}`,
+          evidence && `Observations and investigation evidence: ${evidence}`,
+          `Author's analysis: ${analysis}`,
+          action && `Planned action: ${action}`
+        ].filter(Boolean).join("\n")).join("\n\n");
+        const extraInstruction = [
+          "Write a defect cause analysis report grouped by occurrence date and defect type. Distinguish observations, confirmed causes and hypotheses. Use only supplied evidence and do not invent measurements or causes.",
+          instruction.value.trim()
+        ].filter(Boolean).join("\n");
+        const response = await fetch("/api/portal/tools/review-report/generate", {
+          method: "POST",
+          credentials: "same-origin",
+          redirect: "error",
+          signal: AbortSignal.timeout(600000),
+          headers: { "Content-Type": "application/json", "X-Requested-With": "PortalGNLAB" },
+          body: JSON.stringify({ report: { inputText, extraInstruction, images: [], revisions: [] } })
+        });
+        if (response.status === 401 || response.status === 403) {
+          throw new Error("Portal 로그인 및 Write 권한을 확인하세요.");
+        }
+        const data = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(data?.error || `Write API 요청에 실패했습니다 (HTTP ${response.status}).`);
+        if (!data?.doc?.title) throw new Error("Write API에서 REPORT를 받지 못했습니다.");
+        return data;
+      }
+
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (controls.disabled) return;
+        const records = [...entries.children].map(entry => Object.fromEntries(
+          [...entry.querySelectorAll("[name]")].map(field => [field.name, field.value.trim()])
+        ));
+        const blank = [...entries.querySelectorAll("[required]")].find(field => !field.value.trim());
+        if (blank) {
+          blank.focus();
+          status.textContent = "발생일, 모델, 불량 유형 및 분석 결과를 입력하세요.";
+          return;
+        }
+        records.sort((a, b) => a.date.localeCompare(b.date));
+        const useAi = canRequestAi && event.submitter !== local;
+        controls.disabled = true;
+        status.textContent = useAi ? "AI가 REPORT를 작성하고 있습니다…" : "";
+        try {
+          const response = useAi ? await requestReport(records) : null;
+          renderReport(records, response);
+          status.textContent = useAi ? "AI 작성 완료 · Portal Write에 저장됨" : "REPORT 생성 완료";
+          if (!report.closest("main").hidden) title.focus();
+        } catch (error) {
+          status.textContent = error instanceof TypeError
+            ? "Write API에 연결할 수 없습니다. Portal에서 로그인한 뒤 다시 시도하세요."
+            : error.name === "TimeoutError" ? "AI 작성 응답 시간이 초과되었습니다." : error.message;
+        } finally {
+          controls.disabled = false;
+        }
+      });
+
+      document.querySelector("#write-add").addEventListener("click", () => addEntry(true));
+      form.addEventListener("input", markEdited);
+      entries.addEventListener("click", event => {
+        const remove = event.target.closest("[data-remove-entry]");
+        if (!remove || entries.children.length === 1) return;
+        const entry = remove.closest("fieldset");
+        const next = entry.nextElementSibling || entry.previousElementSibling;
+        entry.remove();
+        updateEntries();
+        markEdited();
+        next.querySelector("legend").focus();
+      });
+      print.addEventListener("click", () => window.print());
+      addEntry();
+    })();
   </script>
   <script>
     (() => {
