@@ -1,0 +1,1452 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PortalGNLAB | 불량 현황</title>
+  <style>
+    :root {
+      --navy: #003366;
+      --blue: #0065ae;
+      --teal: #00cccd;
+      --ink: #173149;
+      --line: #d9e7ef;
+      --muted: #52697a;
+      --up: #a22626;
+      --down: #087250;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f2f7fb; color: var(--ink); font: 15px/1.5 "Malgun Gothic", sans-serif; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid #008cfe; outline-offset: 3px; }
+    .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+    .side { position: sticky; top: 0; align-self: start; min-height: 100vh; padding: 26px 16px; background: var(--navy); color: white; }
+    .side strong { font-size: 19px; }
+    .side p { margin: 4px 0; color: #b7d9ec; font-size: 12px; }
+    .side nav { margin-top: 30px; }
+    .side a { display: block; padding: 9px; border-radius: 7px; color: #e5f4ff; text-decoration: none; }
+    .side a[aria-current="page"] { background: #14507b; color: white; }
+    .side a:hover { background: #1e6798; }
+    main { width: 100%; min-width: 0; max-width: 1540px; margin: 0 auto; padding: 27px 35px 60px; }
+    .crumb { margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    h1 { margin: 20px 0 6px; font-size: 26px; line-height: 1.3; }
+    h2 { margin: 0 0 10px; font-size: 18px; }
+    p { margin: 0 0 8px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .card { min-width: 0; margin-top: 16px; padding: 18px; border: 1px solid var(--line); border-radius: 11px; background: white; box-shadow: 0 3px 12px #17314915; }
+    .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+    .filter-field { display: grid; flex: 1 1 170px; gap: 4px; }
+    .filter-field label { color: var(--muted); font-size: 13px; }
+    .filters input, .filters select, button { min-height: 36px; padding: 6px 10px; border: 1px solid #b7cad8; border-radius: 6px; background: white; }
+    .filters input, .filters select { width: 100%; }
+    button:hover { border-color: var(--blue); background: #ebf7ff; }
+    .stats, .grid { display: grid; gap: 12px; }
+    .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .stats b { display: block; margin: 2px 0; color: var(--navy); font-size: 26px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+    .stats b span { font-size: 12px; }
+    .stats .card { border-top: 3px solid var(--teal); }
+    .up { color: var(--up); font-weight: 700; }
+    .down { color: var(--down); font-weight: 700; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bar-list { display: grid; gap: 12px; }
+    .bar-row { display: grid; grid-template-columns: 67px minmax(30px, 1fr) 86px; align-items: center; gap: 8px; font-size: 13px; }
+    .bar-track { height: 10px; overflow: hidden; border-radius: 10px; background: #eaf4fb; }
+    .bar-fill { display: block; height: 100%; border-radius: inherit; background: var(--blue); }
+    .bar-value { text-align: right; font-variant-numeric: tabular-nums; }
+    .cause-list { display: grid; gap: 5px; padding-left: 22px; margin: 8px 0 0; font-size: 13px; }
+    .cause-list span { color: var(--muted); }
+    .count { margin-bottom: 10px; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; min-width: 700px; border-collapse: collapse; text-align: left; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    thead th { background: #eaf4fb; }
+    tbody tr:hover { background: #f2f9ff; }
+    .number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .row-note { display: block; color: var(--muted); font-size: 12px; }
+    .row-detail { min-height: 30px; padding: 3px 9px; color: var(--blue); font-size: 13px; white-space: nowrap; }
+    .qr-filters .filter-field { flex: 1 1 132px; }
+    .qr-filters .qr-limit { flex: 0 1 100px; }
+    .qr-filters .qr-model { flex: 2 1 200px; }
+    .qr-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+    .qr-buttons button[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: white; }
+    .qr-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 0; }
+    .qr-stats .card { padding: 12px; }
+    .qr-stats small { display: block; }
+    .qr-section-header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 8px; }
+    .qr-section-header h2 { margin-bottom: 4px; }
+    .qr-section-header button { color: var(--blue); font-size: 13px; }
+    .qr-table { min-width: 1050px; text-align: center; font-size: 12px; white-space: nowrap; }
+    .qr-table th, .qr-table td { padding: 7px 5px; vertical-align: middle; }
+    .qr-table thead th { color: var(--navy); }
+    .qr-table tbody th { text-align: left; }
+    .qr-table .qr-time { white-space: normal; }
+    .qr-table .station-start { border-left: 1px solid var(--line); }
+    .qr-pass { color: var(--blue); font-weight: 700; }
+    .qr-empty { padding: 16px; text-align: left; white-space: normal; }
+    .gauss-card { color: inherit; font: inherit; text-align: left; }
+    .gauss-card:hover { background: #f2f9ff; }
+    .gauss-link { min-height: 0; padding: 0; border: 0; background: transparent; color: var(--blue); font-weight: 700; }
+    .gauss-callout { color: var(--blue); font-size: 11px; font-weight: 700; }
+    dialog { width: min(760px, calc(100vw - 24px)); max-height: 90vh; padding: 18px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); }
+    dialog::backdrop { background: #001e36ad; }
+    dialog header { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+    dialog h2 { overflow-wrap: anywhere; }
+    dialog h3 { margin: 16px 0 8px; font-size: 15px; }
+    dialog table { min-width: 560px; }
+    #gauss-dialog { width: min(1220px, calc(100vw - 24px)); background: #f2f7fb; }
+    #gauss-dialog section h3 { margin-top: 0; }
+    .gauss-window .layout { display: none; }
+    .gauss-window #gauss-dialog { position: static; width: 100%; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; }
+    .gauss-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .gauss-tools p { margin: 0; }
+    .gauss-tools .qr-buttons button { font-size: 13px; }
+    .gauss-color { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; }
+    .gauss-value { background: #0065ae; }
+    .gauss-value2 { background: #8142b5; }
+    #gauss-stats { min-width: 700px; white-space: nowrap; font-size: 13px; }
+    #gauss-stats :is(th, td) { padding: 7px; }
+    #gauss-chart { display: block; width: 100%; min-width: 810px; }
+    .write-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; }
+    .write-form fieldset { min-width: 0; padding: 0; border: 0; margin: 0; }
+    .write-form .write-entry { padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+    .write-entry + .write-entry { margin-top: 12px; }
+    .write-entry legend { padding: 0 5px; color: var(--navy); font-weight: 700; }
+    .write-entry legend[tabindex] { scroll-margin-top: 20px; }
+    .write-entry .filters { display: grid; grid-template-columns: minmax(124px, 2fr) minmax(0, 3fr); gap: 8px; }
+    .write-entry .filter-field { min-width: 0; }
+    .write-entry .filter-field.full { grid-column: 1 / -1; }
+    .write-form textarea {
+      width: 100%; padding: 7px 10px; border: 1px solid #b7cad8; border-radius: 6px;
+      background: white; color: inherit; font: inherit;
+    }
+    .write-form textarea { display: block; resize: vertical; }
+    .write-instruction { display: grid; gap: 5px; margin: 12px 0; color: var(--muted); font-size: 13px; }
+    .write-entry button { margin-top: 9px; }
+    #write-add { margin-top: 10px; }
+    .write-primary { border-color: var(--navy); background: var(--navy); color: white; }
+    .write-primary:hover { background: #14507b; }
+    .write-form button:disabled { cursor: default; opacity: .65; }
+    .write-state { margin: 10px 0 0; overflow-wrap: anywhere; }
+    .write-report header { padding-bottom: 8px; border-bottom: 2px solid var(--navy); }
+    .write-report h3 { margin: 0 0 5px; color: var(--navy); font-size: 19px; }
+    .write-report section h4 { margin: 16px 0 6px; padding: 5px 8px; background: #eaf4fb; color: var(--navy); }
+    .write-report :is(p, li, td) { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .write-report ul { margin: 5px 0 8px; padding-left: 20px; }
+    .write-report table { min-width: 370px; font-size: 13px; }
+    .write-report .write-record-table :is(th, td):first-child { white-space: nowrap; }
+    .write-report .write-record-table td:not(:last-child) { overflow-wrap: break-word; }
+    .write-report caption { margin-bottom: 4px; color: var(--muted); text-align: left; }
+    .write-report .table-wrap + .table-wrap { margin-top: 12px; }
+    .history-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; }
+    .history-cases button { text-align: left; }
+    .history-cases small { display: block; font-size: 12px; }
+    .history-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 8px; }
+    .history-table { min-width: 485px; font-size: 13px; }
+    .history-table tr > :first-child { white-space: nowrap; }
+    .history-opinion { border-top: 3px solid var(--teal); }
+    .history-opinion header { margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .history-opinion header p { margin: 0; }
+    .history-opinion h3 { margin: 14px 0 6px; color: var(--navy); font-size: 15px; }
+    .history-opinion :is(ul, ol) { margin: 0; padding-left: 22px; }
+    .history-opinion li + li { margin-top: 5px; }
+    @media (max-width: 1200px) {
+      .qr-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 1120px) {
+      .write-grid, .history-grid { grid-template-columns: 1fr; gap: 0; }
+    }
+    @media (max-width: 800px) {
+      .layout { display: block; }
+      .side { position: static; min-height: 0; padding: 14px; }
+      .side nav { margin-top: 10px; }
+      .side a { display: inline-block; }
+      main { padding: 15px 12px 40px; }
+      h1 { font-size: 21px; scroll-margin-top: 14rem; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats .card { padding: 13px; }
+      .stats b { font-size: 22px; }
+      .grid { grid-template-columns: 1fr; gap: 0; }
+    }
+    @media (max-width: 470px) {
+      .write-entry .filters { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .layout { display: block; }
+      .side, #filters, #qr-filters, #qr-download, .detail-column { display: none; }
+      #write-input, #write-print, #write-preview > .qr-section-header, #write-overview { display: none; }
+      .write-grid { display: block; }
+      main { padding: 0; }
+      .card { box-shadow: none; }
+      table { min-width: 0; }
+      tr { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="side">
+      <strong>BUJEON · GN LAB</strong>
+      <p>PortalGNLAB</p>
+      <nav aria-label="업무 메뉴">
+        <a href="#defect-status" aria-current="page">1. 불량 현황</a>
+        <a href="#qr-analysis">2. QR 분석</a>
+        <a href="#defect-cause-input">3. 불량 원인 분석 입력</a>
+        <a href="#defect-history">4. 불량 이력 점검</a>
+      </nav>
+    </aside>
+    <main>
+      <p class="crumb">GN Lab / PortalGNLAB / BMES</p>
+      <h1 id="defect-status" tabindex="-1">불량 현황</h1>
+      <p class="muted">2026-09-21 ~ 2026-11-20 · 2026-11-21 07:39 기준 · 전체 집계 7개 모델</p>
+
+      <section class="card" id="filters" aria-labelledby="filter-heading">
+        <h2 id="filter-heading">조회 조건</h2>
+        <div class="filters">
+          <div class="filter-field">
+            <label for="group">모델 그룹</label>
+            <select id="group">
+              <option value="">전체</option>
+              <option>MODULE</option>
+              <option>SPK</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="search">모델명 검색</label>
+            <input type="search" id="search" placeholder="모델명 또는 상위 모델명">
+          </div>
+          <div class="filter-field">
+            <label for="sort">정렬</label>
+            <select id="sort">
+              <option value="change">증가 PPM 높은 순</option>
+              <option value="latest">최신 PPM 높은 순</option>
+              <option value="name">모델명 순</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="BMES 전체 집계">
+        <div class="card">
+          <small class="muted">최신 주 · W47</small>
+          <b>198,613 <span>PPM</span></b>
+          <small class="up">전주 대비 +11,971</small>
+        </div>
+        <div class="card">
+          <small class="muted">기준 주 · W46</small>
+          <b>186,642 <span>PPM</span></b>
+        </div>
+        <div class="card">
+          <small class="muted">최신 일 · 11/20</small>
+          <b>210,469 <span>PPM</span></b>
+          <small class="up">전일 대비 +8,081</small>
+        </div>
+        <div class="card">
+          <small class="muted">기준 일 · 11/19</small>
+          <b>202,388 <span>PPM</span></b>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="card" aria-labelledby="group-heading">
+          <h2 id="group-heading">모델 그룹별 최대 PPM</h2>
+          <p class="muted">최신 주 W47 · 조회 조건 내 상세 기록 기준</p>
+          <div id="bars" class="bar-list"></div>
+        </section>
+        <section class="card" aria-labelledby="cause-heading">
+          <h2 id="cause-heading">주요 불량 원인</h2>
+          <p class="muted" id="cause-model"></p>
+          <ol id="cause-list" class="cause-list"></ol>
+        </section>
+      </div>
+
+      <section class="card" id="report" aria-labelledby="report-heading">
+        <h2 id="report-heading">상세 기록</h2>
+        <p class="muted count" id="count" role="status"></p>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="report-heading">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">모델</th>
+                <th scope="col" class="number">최신 PPM · W47</th>
+                <th scope="col" class="number">기준 PPM</th>
+                <th scope="col" class="number">변동 PPM</th>
+                <th scope="col" class="number">불량 수량</th>
+                <th scope="col" class="detail-column">불량 원인</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <main hidden>
+      <p class="crumb">GN Lab / PortalGNLAB / QR</p>
+      <h1 id="qr-analysis" tabindex="-1">QR 분석</h1>
+      <p class="muted">AIRLEAK · BAKO · GAUSS 검사 결과를 Product ID별로 조회합니다.</p>
+
+      <section class="card" id="qr-filters" aria-labelledby="qr-filter-heading">
+        <h2 id="qr-filter-heading">조회 조건</h2>
+        <div class="filters qr-filters">
+          <div class="filter-field">
+            <label for="qr-from">시작일</label>
+            <input type="date" id="qr-from" value="2026-11-15">
+          </div>
+          <div class="filter-field">
+            <label for="qr-to">종료일</label>
+            <input type="date" id="qr-to" value="2026-11-21">
+          </div>
+          <div class="qr-buttons" id="qr-ranges" role="group" aria-label="빠른 기간 선택">
+            <button type="button" data-days="1">최신일</button>
+            <button type="button" data-days="7">7일</button>
+            <button type="button" data-days="30">30일</button>
+          </div>
+          <div class="filter-field qr-limit">
+            <label for="qr-limit">최대 QR</label>
+            <select id="qr-limit">
+              <option value="10">10</option>
+              <option value="100">100</option>
+              <option value="500">500</option>
+              <option value="2000" selected>2,000</option>
+            </select>
+          </div>
+          <div class="filter-field qr-model">
+            <label for="qr-model">모델</label>
+            <select id="qr-model">
+              <option value="">전체 모델</option>
+              <option value="37">MSM-X316B · 37</option>
+            </select>
+          </div>
+          <div class="qr-buttons" id="qr-results" role="group" aria-label="검사 결과 필터">
+            <button type="button" data-result="all" aria-pressed="true">전체</button>
+            <button type="button" data-result="ng" aria-pressed="false">공정 NG</button>
+            <button type="button" data-result="complete" aria-pressed="false">3공정 완료</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats qr-stats" aria-label="11월 15일~21일 QR 전체 집계">
+        <div class="card">
+          <small class="muted">전체 QR</small>
+          <b>999</b>
+          <small class="muted">11/15 ~ 11/21 집계</small>
+        </div>
+        <div class="card">
+          <small class="muted">AIRLEAK</small>
+          <b>977</b>
+          <small class="up">NG 1 · 1,024 PPM</small>
+        </div>
+        <div class="card">
+          <small class="muted">BAKO</small>
+          <b>988</b>
+          <small class="up">NG 21 · 21,255 PPM</small>
+        </div>
+        <button class="card gauss-card" type="button" data-open-gauss aria-haspopup="dialog" aria-label="GAUSS 산점도 열기">
+          <small class="muted">GAUSS <span class="gauss-callout">산점도 ↗</span></small>
+          <b>518</b>
+          <small class="up">NG 2 · 3,861 PPM</small>
+        </button>
+        <div class="card">
+          <small class="muted">3공정 완료</small>
+          <b>512</b>
+          <small class="muted">세 공정 모두 검사</small>
+        </div>
+        <div class="card">
+          <small class="muted">공정 NG QR</small>
+          <b>24</b>
+          <small class="muted">한 공정 이상 NG</small>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="qr-report-heading">
+        <header class="qr-section-header">
+          <div>
+            <h2 id="qr-report-heading">QR 검사 내역</h2>
+            <p class="muted count" id="qr-count" role="status"></p>
+          </div>
+          <button type="button" id="qr-download">CSV 저장</button>
+        </header>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="공정별 QR 검사 결과 표">
+          <table class="qr-table">
+            <colgroup span="4"></colgroup>
+            <colgroup span="3"></colgroup>
+            <colgroup span="7"></colgroup>
+            <colgroup span="4"></colgroup>
+            <thead>
+              <tr>
+                <th scope="col" rowspan="2">이전 검사</th>
+                <th scope="col" rowspan="2">Product ID</th>
+                <th scope="col" rowspan="2">최종 검사 시각</th>
+                <th scope="col" rowspan="2">종합 판정</th>
+                <th scope="colgroup" colspan="3" class="station-start">AIRLEAK</th>
+                <th scope="colgroup" colspan="7" class="station-start">BAKO</th>
+                <th scope="colgroup" colspan="4" class="station-start">
+                  <button class="gauss-link" type="button" data-open-gauss aria-haspopup="dialog" aria-label="GAUSS 산점도 열기">GAUSS ↗</button>
+                </th>
+              </tr>
+              <tr>
+                <th scope="col" class="station-start">판정</th>
+                <th scope="col">측정값 (Pa/s)</th>
+                <th scope="col">검사 시각</th>
+                <th scope="col" class="station-start">판정</th>
+                <th scope="col">SPL1</th>
+                <th scope="col">SPL2</th>
+                <th scope="col">THD</th>
+                <th scope="col">ImpLimit</th>
+                <th scope="col">Imp2kHz</th>
+                <th scope="col">검사 시각</th>
+                <th scope="col" class="station-start">판정</th>
+                <th scope="col">측정값 1</th>
+                <th scope="col">측정값 2</th>
+                <th scope="col">검사 시각</th>
+              </tr>
+            </thead>
+            <tbody id="qr-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <main hidden>
+      <div id="write-overview">
+        <p class="crumb">GN Lab / PortalGNLAB / Write</p>
+        <h1 id="defect-cause-input" tabindex="-1">불량 원인 분석 입력</h1>
+        <p class="muted">발생일별 불량과 조사 결과를 입력해 원인 분석 REPORT를 작성합니다.</p>
+      </div>
+      <div class="grid write-grid">
+        <section class="card" id="write-input" aria-labelledby="write-input-heading">
+          <h2 id="write-input-heading">날짜별 불량 분석 기록</h2>
+          <form id="write-form" class="write-form">
+            <fieldset id="write-controls">
+              <div id="write-entries"></div>
+              <button type="button" class="row-detail" id="write-add">+ 분석 기록 추가</button>
+              <div>
+                <label class="write-instruction">AI 작성 지시 (선택)
+                  <textarea id="write-instruction" rows="2" maxlength="2000" placeholder="예: 확인된 원인과 추가 검증 항목을 구분해 작성"></textarea>
+                </label>
+                <p class="muted" id="write-api-note"></p>
+              </div>
+              <div class="qr-buttons">
+                <button type="submit" class="write-primary" id="write-generate">REPORT 생성</button>
+                <button type="submit" id="write-local" hidden>입력 내용으로 정리</button>
+              </div>
+            </fieldset>
+            <p class="muted write-state" id="write-status" role="status" aria-live="polite"></p>
+          </form>
+          <datalist id="write-models"></datalist>
+          <datalist id="write-causes"></datalist>
+          <datalist id="write-processes"></datalist>
+          <template id="write-entry-template">
+            <fieldset class="write-entry">
+              <legend tabindex="-1"></legend>
+              <div class="filters">
+                <label class="filter-field">발생일<input type="date" name="date" required></label>
+                <label class="filter-field">모델<input name="model" list="write-models" maxlength="80" required></label>
+                <label class="filter-field">불량 유형<input name="cause" list="write-causes" maxlength="80" required></label>
+                <label class="filter-field">발생 공정<input name="process" list="write-processes" maxlength="80" placeholder="공정명 또는 검사명"></label>
+                <label class="filter-field full">발생 현황·조사 근거<textarea name="evidence" rows="3" maxlength="4000" placeholder="LOT, 발생 수량, 비교 조건, 측정 결과 등"></textarea></label>
+                <label class="filter-field full">분석 결과<textarea name="analysis" rows="3" maxlength="4000" required placeholder="확인된 원인 또는 검증이 필요한 가설과 판단 근거"></textarea></label>
+                <label class="filter-field full">후속 조치 (선택)<input name="action" maxlength="500" placeholder="조치 또는 추가 검증 계획"></label>
+              </div>
+              <button type="button" class="row-detail" data-remove-entry>기록 삭제</button>
+            </fieldset>
+          </template>
+        </section>
+        <section class="card" id="write-preview" aria-labelledby="write-preview-heading">
+          <div class="qr-section-header">
+            <h2 id="write-preview-heading">REPORT 미리보기</h2>
+            <button type="button" id="write-print" hidden>인쇄 / PDF 저장</button>
+          </div>
+          <article class="write-report" id="write-report" aria-labelledby="write-title" hidden>
+            <header>
+              <h3 id="write-title" tabindex="-1"></h3>
+              <p id="write-meta" class="muted"></p>
+            </header>
+            <section><h4>I. 목적</h4><div id="write-purpose"></div></section>
+            <section><h4>II. 내용</h4><div id="write-content"></div></section>
+            <section><h4>III. 결과</h4><div id="write-results"></div></section>
+            <section><h4>IV. 판단 및 후속 조치</h4><div id="write-decision"></div></section>
+          </article>
+        </section>
+      </div>
+    </main>
+    <main hidden>
+      <p class="crumb">GN Lab / PortalGNLAB / 품질 이력</p>
+      <h1 id="defect-history" tabindex="-1">불량 이력 점검</h1>
+      <p class="muted">예시 기록으로 발생 건별 검토 이력을 비교하고 우선 개선할 공정과 검증 기준을 확인합니다.</p>
+      <section class="card" aria-labelledby="history-cases-heading">
+        <h2 id="history-cases-heading">최근 발생한 불량</h2>
+        <div class="qr-buttons history-cases" id="history-cases" role="group" aria-labelledby="history-cases-heading"></div>
+      </section>
+      <section class="card" aria-labelledby="history-current">
+        <h2 id="history-current" role="status"></h2>
+        <p id="history-meta" class="history-meta muted"></p>
+        <p id="history-signal"></p>
+      </section>
+      <div class="grid history-grid">
+        <section class="card" aria-labelledby="history-reviews-heading">
+          <h2 id="history-reviews-heading">관련 불량 검토 이력</h2>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="관련 불량 검토 이력 표">
+            <table class="history-table">
+              <thead>
+                <tr><th scope="col">검토일 · 기록</th><th scope="col">검토 항목</th><th scope="col">검토 결과</th></tr>
+              </thead>
+              <tbody id="history-reviews"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card history-opinion" aria-labelledby="history-opinion-heading">
+          <header>
+            <h2 id="history-opinion-heading">AI 분석 의견</h2>
+            <p class="muted">예시 데이터 기반 분석 의견</p>
+          </header>
+          <h3>우선 점검할 문제 구간</h3>
+          <p id="history-priority"></p>
+          <h3>판단 근거</h3>
+          <ul id="history-evidence"></ul>
+          <h3>권장 개선 조치</h3>
+          <ol id="history-actions"></ol>
+          <h3>조치 효과 확인</h3>
+          <p id="history-check"></p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="detail" aria-labelledby="detail-model">
+    <header>
+      <div>
+        <h2 id="detail-model"></h2>
+        <p id="detail-summary" class="muted"></p>
+      </div>
+      <form method="dialog"><button type="submit" autofocus>닫기</button></form>
+    </header>
+    <h3 id="detail-heading"></h3>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="detail-heading">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">불량명 · 공정</th>
+            <th scope="col" class="number">최신 PPM · W47</th>
+            <th scope="col" class="number" id="detail-baseline"></th>
+            <th scope="col" class="number">변동 PPM</th>
+          </tr>
+        </thead>
+        <tbody id="cause-rows"></tbody>
+      </table>
+    </div>
+  </dialog>
+
+  <dialog id="gauss-dialog" aria-labelledby="gauss-heading">
+    <header>
+      <div>
+        <h2 id="gauss-heading">GAUSS 산점도</h2>
+        <p class="muted">검사일별 측정값 분포 · Value / Value 2</p>
+      </div>
+      <button id="gauss-close" type="button" autofocus>닫기</button>
+    </header>
+    <div class="card gauss-tools">
+      <p class="muted" id="gauss-scope"></p>
+      <div class="qr-buttons" role="group" aria-label="표시할 측정값">
+        <button type="button" data-gauss-series="0" aria-pressed="true"><span class="gauss-color gauss-value"></span>Value</button>
+        <button type="button" data-gauss-series="1" aria-pressed="true"><span class="gauss-color gauss-value2"></span>Value 2</button>
+      </div>
+      <div class="qr-buttons" role="group" aria-label="GAUSS 판정 필터">
+        <button type="button" data-gauss-result="all" aria-pressed="true">전체</button>
+        <button type="button" data-gauss-result="ng" aria-pressed="false">NG만</button>
+      </div>
+    </div>
+    <p class="card" id="gauss-empty" role="status" hidden></p>
+    <div id="gauss-results" hidden>
+      <section class="card" aria-labelledby="gauss-stats-heading">
+        <h3 id="gauss-stats-heading">측정값 요약</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="GAUSS 요약 통계 표">
+          <table id="gauss-stats">
+            <thead>
+              <tr>
+                <th scope="col">계열</th>
+                <th scope="col" class="number">측정 건수</th>
+                <th scope="col" class="number">평균</th>
+                <th scope="col" class="number">표준편차</th>
+                <th scope="col" class="number">중앙값</th>
+                <th scope="col" class="number">Q1</th>
+                <th scope="col" class="number">Q3</th>
+                <th scope="col" class="number">최솟값</th>
+                <th scope="col" class="number">최댓값</th>
+                <th scope="col" class="number">범위</th>
+                <th scope="col" class="number">IQR</th>
+                <th scope="col" class="number">NG · PPM</th>
+              </tr>
+            </thead>
+            <tbody id="gauss-stat-rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="gauss-chart-heading">
+        <h3 id="gauss-chart-heading">검사일별 산점도 및 분포</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="gauss-chart-heading">
+          <canvas id="gauss-chart" width="2160" height="750" role="img" aria-label="GAUSS 산점도, 정규분포 곡선 및 상자 그림"></canvas>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <script>
+    const menu = [...document.querySelectorAll(".side nav a")].map(link => {
+      const heading = document.getElementById(link.hash.slice(1));
+      return { link, heading, view: heading.closest("main") };
+    });
+
+    function showView(focusHeading = false) {
+      const active = menu.find(({ link }) => link.hash === location.hash) ?? menu[0];
+      for (const item of menu) {
+        item.view.hidden = item !== active;
+        if (item === active) item.link.setAttribute("aria-current", "page");
+        else item.link.removeAttribute("aria-current");
+      }
+      document.title = `PortalGNLAB | ${active.heading.textContent}`;
+      if (focusHeading) {
+        window.scrollTo(0, 0);
+        active.heading.focus({ preventScroll: true });
+      }
+    }
+
+    window.addEventListener("hashchange", () => showView(true));
+    showView();
+  </script>
+  <script>
+    (() => {
+      const cases = [
+        {
+          defect: "Reverse Gauss", date: "2026-11-20", model: "MSM-X526B-BOTTOM",
+          process: "GAUSS TEST", lot: "LOT B",
+          signal: "150개 중 6개가 자극 방향 반대로 판정됐습니다. 그중 5개가 G-02 검사 지그에서 검출됐습니다.",
+          reviews: [
+            ["2026-11-20", "G-03", "지그 교차 검사", "설비기술 · 확인", "G-02에서 검출된 5개를 G-01에서 재검한 결과 5개 모두 정상 판정됐습니다."],
+            ["2026-11-13", "G-02", "지그 교체 후 기준품 검증", "품질 · 확인", "G-02 교체 직후 정상 방향 기준품 10회 중 3회가 반전 판정됐습니다."],
+            ["2026-11-06", "G-01", "방향 설정 복원", "설비기술 · 조치 완료", "레시피의 방향 설정을 복원한 뒤 정상·역방향 기준품을 각각 10회 검사해 모두 올바르게 판정했습니다."]
+          ],
+          priority: "GAUSS TEST의 G-02 지그 방향 설정과 제품 안착 위치를 우선 점검하세요.",
+          evidence: [
+            "동일 제품 5개가 G-01에서 정상으로 판정됐고 G-02에서는 정상 방향 기준품도 오판정됐습니다. (G-03, G-02)",
+            "이전에는 방향 설정 복원 후 기준품 판정이 정상화됐습니다. (G-01)"
+          ],
+          actions: [
+            "설비기술 · G-02 사용을 보류하고 레시피 방향 설정을 기준값과 대조합니다. 위치결정 핀과 제품 안착 상태를 확인합니다.",
+            "품질 · LOT B 불량품 6개를 검증된 지그에서 재검합니다. 재검에서도 불량인 제품은 실제 자극 방향을 확인합니다."
+          ],
+          check: "정상·역방향 기준품을 각각 10회 검사해 오판정 0건을 확인합니다. 재가동 뒤 연속 3개 LOT에서 동일 지그에 판정 이상이 집중되는지 점검합니다."
+        },
+        {
+          defect: "Noise Defect", date: "2026-11-19", model: "MSU-L20S15-07_E2",
+          process: "Hearing Test", lot: "LOT A",
+          signal: "120개 중 4개에서 잡음이 검출됐습니다. 3개는 검사 단자 재체결 뒤 통과했고 1개는 재검에서도 잡음이 남았습니다.",
+          reviews: [
+            ["2026-11-19", "N-03", "단자 재체결 후 재검", "품질 · 확인", "불량품 4개 중 3개는 재검에서 통과했고, 나머지 1개는 동일 주파수대에서 잡음이 재현됐습니다."],
+            ["2026-11-12", "N-02", "H-03 검사 단자 점검", "설비기술 · 확인", "H-03의 접촉 핀 2개에서 오염과 복귀 지연이 관찰됐습니다."],
+            ["2026-11-05", "N-01", "단자 청소 전후 비교", "생산기술 · 조치 완료", "청소 전 기준품 20회 중 2회에 순간 잡음이 검출됐고 청소 후 20회에는 재발하지 않았습니다."]
+          ],
+          priority: "Hearing Test의 H-03 검사 단자 접촉 상태를 먼저 개선하세요. 잡음이 남은 1개는 제품 원인을 추가 조사해야 합니다.",
+          evidence: [
+            "단자 재체결만으로 4개 중 3개의 판정이 바뀌었습니다. (N-03)",
+            "같은 설비에서 핀 오염이 확인됐고 과거 청소 후 기준품 잡음이 사라졌습니다. (N-02, N-01)"
+          ],
+          actions: [
+            "설비기술 · H-03 단자를 청소하고 복귀가 느린 접촉 핀을 교체합니다. 교대 시작 시 기준품 접촉 상태를 확인합니다.",
+            "품질 · 정상 장비에서도 잡음이 남는 제품의 음압 파형을 정상 제품과 비교합니다."
+          ],
+          check: "기준품 반복 검사 20회에서 순간 잡음 0건을 확인합니다. 재가동 뒤 연속 3개 LOT의 단자 재체결 전후 판정 차이를 기록합니다."
+        },
+        {
+          defect: "High Air Leak", date: "2026-11-18", model: "MSM-X526B-TOP",
+          process: "AIR LEAK TEST", lot: "LOT C",
+          signal: "180개 중 7개가 누설 상한을 초과했습니다. 그중 6개가 L-01 지그의 두 번째 검사 위치에서 검출됐습니다.",
+          reviews: [
+            ["2026-11-18", "L-03", "검사 위치 변경 후 재검", "품질 · 확인", "두 번째 위치에서 검출된 6개를 첫 번째 위치에서 재검하자 5개가 통과했습니다."],
+            ["2026-11-11", "L-02", "차폐 기준품 누설 점검", "설비기술 · 확인", "지그의 두 번째 위치에서만 차폐 기준품의 누설값이 관리 상한을 넘었습니다."],
+            ["2026-11-04", "L-01", "실링 패드 교체", "생산기술 · 조치 완료", "마모된 패드를 교체한 뒤 차폐 기준품 10회 모두 관리 범위로 돌아왔습니다."]
+          ],
+          priority: "L-01 지그의 두 번째 검사 위치에 있는 실링 패드 마모와 압착 상태를 먼저 점검하세요.",
+          evidence: [
+            "같은 제품의 판정이 검사 위치에 따라 달랐고 차폐 기준품에서도 이상이 재현됐습니다. (L-03, L-02)",
+            "이전에는 실링 패드 교체 후 기준품 누설값이 정상화됐습니다. (L-01)"
+          ],
+          actions: [
+            "설비기술 · 두 번째 위치 사용을 보류하고 패드를 교체한 뒤 압착 높이를 점검합니다.",
+            "품질 · LOT C 불량품 7개를 검증된 위치에서 재검하고 계속 초과하는 제품은 접합부를 확인합니다."
+          ],
+          check: "차폐 기준품을 위치별로 10회 검사해 모두 관리 범위인지 확인합니다. 이후 3개 LOT에서 위치별 불량률 차이가 다시 발생하는지 점검합니다."
+        }
+      ];
+
+      const controls = document.querySelector("#history-cases");
+      const current = document.querySelector("#history-current");
+      const meta = document.querySelector("#history-meta");
+      const signal = document.querySelector("#history-signal");
+      const reviews = document.querySelector("#history-reviews");
+      const priority = document.querySelector("#history-priority");
+      const evidence = document.querySelector("#history-evidence");
+      const actions = document.querySelector("#history-actions");
+      const check = document.querySelector("#history-check");
+
+      function renderCase(record) {
+        current.textContent = `${record.defect} · ${record.model}`;
+        meta.innerHTML = `<span>발생일 ${record.date}</span><span>${record.process}</span><span>${record.lot}</span>`;
+        signal.textContent = record.signal;
+        reviews.innerHTML = record.reviews.map(([date, code, item, status, result]) => `
+          <tr>
+            <th scope="row">${date}<span class="row-note">${code}</span></th>
+            <td>${item}<span class="row-note">${status}</span></td>
+            <td>${result}</td>
+          </tr>`).join("");
+        priority.textContent = record.priority;
+        evidence.innerHTML = record.evidence.map(item => `<li>${item}</li>`).join("");
+        actions.innerHTML = record.actions.map(item => `<li>${item}</li>`).join("");
+        check.textContent = record.check;
+      }
+
+      const buttons = cases.map((record, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.innerHTML = `<strong>${record.defect}</strong><small>${record.date} · ${record.model}</small>`;
+        button.setAttribute("aria-pressed", String(index === 0));
+        button.addEventListener("click", () => {
+          for (const choice of buttons) choice.setAttribute("aria-pressed", String(choice === button));
+          renderCase(record);
+        });
+        return button;
+      });
+      controls.replaceChildren(...buttons);
+      renderCase(cases[0]);
+    })();
+  </script>
+  <script>
+    const models = [
+      {
+        name: "MSM-X526B-BOTTOM", group: "MODULE", parent: "MSM-X526/X626B",
+        latest: 56357, baseline: 40850, week: "W45", quantity: 1630,
+        causes: [
+          ["R&B NG", "BAKO TEST", "FUNCTION", 12050, 10867, 1183],
+          ["Noise Defect", "Hearing Test", "FUNCTION", 11920, 12845, -926],
+          ["Reverse Gauss", "GAUSS TEST", "FUNCTION", 10482, 33, 10449],
+          ["High", "AIR LEAK TEST", "FUNCTION", 5417, 6940, -1523],
+          ["High", "GAUSS TEST", "FUNCTION", 4410, 133, 4277]
+        ]
+      },
+      {
+        name: "MSM-X526B-TOP", group: "MODULE", parent: "MSM-X526/X626B",
+        latest: 52868, baseline: 37828, week: "W45", quantity: 1560,
+        causes: [
+          ["Noise Defect", "Hearing Test", "FUNCTION", 14318, 12916, 1401],
+          ["R&B NG", "BAKO TEST", "FUNCTION", 13398, 8587, 4811],
+          ["High", "GAUSS TEST", "FUNCTION", 9694, 1027, 8668],
+          ["High", "AIR LEAK TEST", "FUNCTION", 6542, 7274, -731],
+          ["Reverse Gauss", "GAUSS TEST", "FUNCTION", 3375, null, null]
+        ]
+      },
+      {
+        name: "MSU-L20S15-07_E2", group: "SPK", parent: "MSU-L20S15-07",
+        latest: 44938, baseline: 42390, week: "W46", quantity: null,
+        causes: [
+          ["Noise Defect", "Hearing Test", "FUNCTION", 15598, 14590, 1008],
+          ["Touch Defect", "Hearing Test", "FUNCTION", 6219, 5754, 464],
+          ["NG Coil", "AWF", "MAIN", 5346, 4764, 582]
+        ]
+      }
+    ];
+
+    const format = new Intl.NumberFormat("en-US");
+    const signed = new Intl.NumberFormat("en-US", { signDisplay: "exceptZero" });
+    const change = model => model.latest - model.baseline;
+    const display = value => value === null ? "—" : format.format(value);
+    const group = document.querySelector("#group");
+    const search = document.querySelector("#search");
+    const sort = document.querySelector("#sort");
+    const rows = document.querySelector("#rows");
+    const detail = document.querySelector("#detail");
+    const barLimit = Math.ceil(Math.max(...models.map(model => model.latest)) / 10000) * 10000;
+    const order = {
+      change: (a, b) => change(b) - change(a),
+      latest: (a, b) => b.latest - a.latest,
+      name: (a, b) => a.name.localeCompare(b.name)
+    };
+
+    function render() {
+      const query = search.value.trim().toLowerCase();
+      const visible = models.filter(model =>
+        (!group.value || model.group === group.value) &&
+        `${model.name} ${model.parent}`.toLowerCase().includes(query)
+      ).sort(order[sort.value]);
+      document.querySelector("#count").textContent = `상세 기록 ${visible.length}개 / ${models.length}개 모델 · W47 기준`;
+      rows.innerHTML = visible.map(model => `
+        <tr>
+          <th scope="row">${model.name}<span class="row-note">${model.group} · ${model.parent}</span></th>
+          <td class="number"><strong>${display(model.latest)}</strong></td>
+          <td class="number">${display(model.baseline)}<span class="row-note">${model.week}</span></td>
+          <td class="number up">${signed.format(change(model))}</td>
+          <td class="number">${display(model.quantity)}</td>
+          <td class="detail-column"><button class="row-detail" type="button" data-model="${model.name}" aria-label="${model.name} 불량 원인 상세 보기">상세 보기</button></td>
+        </tr>`).join("") || '<tr><td colspan="6">조회 조건에 맞는 상세 기록이 없습니다.</td></tr>';
+
+      const maximums = new Map();
+      visible.forEach(({ group, latest }) => {
+        maximums.set(group, Math.max(maximums.get(group) ?? 0, latest));
+      });
+      document.querySelector("#bars").innerHTML = Array.from(maximums, ([name, ppm]) => `
+        <div class="bar-row">
+          <strong>${name}</strong>
+          <span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width: ${ppm / barLimit * 100}%"></span></span>
+          <span class="bar-value">${display(ppm)} PPM</span>
+        </div>`).join("") || '<p class="muted">표시할 모델 그룹이 없습니다.</p>';
+
+      const worst = visible.reduce((top, model) => top && change(top) >= change(model) ? top : model, null);
+      document.querySelector("#cause-model").textContent = worst
+        ? `${worst.name} · 조회 조건 내 PPM 증가 1위`
+        : "표시할 불량 원인이 없습니다.";
+      document.querySelector("#cause-list").innerHTML = worst
+        ? worst.causes.slice(0, 3).map(([name, process, , latest]) =>
+          `<li><strong>${name}</strong> <span>· ${process} · ${display(latest)} PPM</span></li>`
+        ).join("")
+        : "";
+    }
+
+    rows.addEventListener("click", event => {
+      const button = event.target.closest("button[data-model]");
+      if (!button) return;
+      const model = models.find(record => record.name === button.dataset.model);
+      document.querySelector("#detail-model").textContent = model.name;
+      document.querySelector("#detail-summary").textContent =
+        `${model.group} · ${model.parent} · ${model.week} 대비 ${signed.format(change(model))} PPM`;
+      document.querySelector("#detail-heading").textContent = `주요 불량 원인 · ${model.causes.length}건`;
+      document.querySelector("#detail-baseline").textContent = `기준 PPM · ${model.week}`;
+      document.querySelector("#cause-rows").innerHTML = model.causes.map(([name, process, type, latest, baseline, delta]) => `
+        <tr>
+          <th scope="row">${name}<span class="row-note">${process} · ${type}</span></th>
+          <td class="number">${display(latest)}</td>
+          <td class="number">${display(baseline)}</td>
+          <td class="number ${delta < 0 ? "down" : "up"}">${delta === null ? "신규" : signed.format(delta)}</td>
+        </tr>`).join("");
+      detail.showModal();
+    });
+
+    group.addEventListener("change", render);
+    search.addEventListener("input", render);
+    sort.addEventListener("change", render);
+    render();
+  </script>
+  <script>
+    (() => {
+      const form = document.querySelector("#write-form");
+      const controls = document.querySelector("#write-controls");
+      const entries = document.querySelector("#write-entries");
+      const template = document.querySelector("#write-entry-template");
+      const generate = document.querySelector("#write-generate");
+      const local = document.querySelector("#write-local");
+      const instruction = document.querySelector("#write-instruction");
+      const status = document.querySelector("#write-status");
+      const report = document.querySelector("#write-report");
+      const title = document.querySelector("#write-title");
+      const print = document.querySelector("#write-print");
+      const canRequestAi = /^https?:$/.test(location.protocol);
+      const dailyPpm = new Map([["2026-11-20", "210,469"], ["2026-11-19", "202,388"]]);
+      const exampleRecords = [
+        {
+          date: "2026-11-19", model: "MSU-L20S15-07_E2", cause: "Noise Defect", process: "Hearing Test",
+          evidence: "LOT A 120개 중 4개에서 잡음이 발생했습니다. 불량품 4개 중 3개는 검사 단자를 다시 체결한 뒤 재검에서 통과했습니다.",
+          analysis: "검사 단자 접촉 불량 가능성이 있습니다. 재검에서도 잡음이 남은 1개는 제품 자체의 잡음 여부를 확인해야 합니다.",
+          action: "검사 단자를 청소하고 정상 설비에서 불량품 4개를 다시 검사합니다. 잡음이 남은 제품은 음압 파형을 확인합니다."
+        },
+        {
+          date: "2026-11-20", model: "MSM-X526B-BOTTOM", cause: "Reverse Gauss", process: "GAUSS TEST",
+          evidence: "LOT B 150개 중 6개가 자극 방향 반대로 판정됐습니다. 불량품 6개 중 5개는 동일한 검사 지그에서 검출됐습니다.",
+          analysis: "특정 지그에서 검출이 몰려 지그 방향 설정이나 제품 안착 위치의 영향을 우선 확인합니다. 제품의 실제 자극 방향은 교차 검사 후 판단합니다.",
+          action: "해당 지그 사용을 중지하고 기준품으로 지그 방향을 확인합니다. 불량품 6개는 별도 지그에서 교차 검사합니다."
+        }
+      ];
+
+      document.querySelector("#write-api-note").textContent = canRequestAi
+        ? "AI 생성은 Portal 로그인 및 Write 권한이 필요합니다. 생성한 REPORT는 Write에 저장됩니다."
+        : "파일에서는 입력 내용으로 REPORT를 생성합니다. AI 작성 지시는 Portal에서 사용할 수 있습니다.";
+      instruction.disabled = !canRequestAi;
+      if (canRequestAi) {
+        generate.textContent = "AI로 REPORT 생성";
+        local.hidden = false;
+      }
+
+      function fillOptions(id, values) {
+        const list = document.getElementById(id);
+        for (const value of new Set(values)) list.append(new Option(value));
+      }
+
+      fillOptions("write-models", models.map(model => model.name));
+      fillOptions("write-causes", models.flatMap(model => model.causes.map(([cause]) => cause)));
+      fillOptions("write-processes", models.flatMap(model => model.causes.map(([, process]) => process)));
+
+      function updateEntries() {
+        [...entries.children].forEach((entry, index) => {
+          entry.querySelector("legend").textContent = "불량 기록 " + (index + 1);
+          entry.querySelector("[data-remove-entry]").hidden = entries.children.length === 1;
+        });
+      }
+
+      function markEdited() {
+        status.textContent = report.hidden ? "" : "입력 내용이 변경되었습니다. REPORT를 다시 생성하세요.";
+      }
+
+      function addEntry(focus = false) {
+        const date = entries.lastElementChild?.querySelector('[name="date"]').value || "2026-11-20";
+        const entry = template.content.firstElementChild.cloneNode(true);
+        entry.querySelector('[name="date"]').value = date;
+        entries.append(entry);
+        updateEntries();
+        if (focus) {
+          markEdited();
+          entry.querySelector("legend").focus();
+        }
+      }
+
+      function appendText(target, tag, value) {
+        if (!value) return;
+        const element = document.createElement(tag);
+        element.textContent = value;
+        target.append(element);
+      }
+
+      function appendList(target, values = []) {
+        const list = document.createElement("ul");
+        values.forEach(value => appendText(list, "li", value));
+        if (list.children.length) target.append(list);
+      }
+
+      function appendTable(target, caption, headings, rows, className = "") {
+        if (!headings.length || !rows.length) return;
+        const wrapper = document.createElement("div");
+        wrapper.className = "table-wrap";
+        wrapper.tabIndex = 0;
+        wrapper.setAttribute("role", "region");
+        wrapper.setAttribute("aria-label", caption);
+        const table = document.createElement("table");
+        table.className = className;
+        table.createCaption().textContent = caption;
+        const header = table.createTHead().insertRow();
+        headings.forEach(heading => {
+          appendText(header, "th", heading || "—");
+          header.lastElementChild.scope = "col";
+        });
+        const body = table.createTBody();
+        rows.forEach(values => {
+          const row = body.insertRow();
+          headings.forEach((_, column) => {
+            row.insertCell().textContent = values[column] ?? "—";
+          });
+        });
+        wrapper.append(table);
+        target.append(wrapper);
+      }
+
+      function appendMeasurements(target, doc) {
+        const metrics = (doc?.metrics ?? []).map(metric => ({
+          label: metric.unit ? `${metric.name} (${metric.unit})` : metric.name,
+          values: new Map(metric.values.map(({ armId, value }) => [armId.toLowerCase(), value]))
+        }));
+        const groups = new Map();
+        for (const condition of doc?.conditions ?? []) {
+          const caption = condition.table || doc.resultTitle || "조건별 측정 결과";
+          if (!groups.has(caption)) groups.set(caption, []);
+          groups.get(caption).push(condition);
+        }
+        for (const [caption, conditions] of groups) {
+          const measured = metrics.filter(metric => conditions.some(condition => metric.values.has(condition.id.toLowerCase())));
+          if (!measured.length) continue;
+          appendTable(target, caption, ["날짜", "모델", "조건", ...measured.map(metric => metric.label)],
+            conditions.map(({ id, date, model, label }) =>
+              [date, model, label || id, ...measured.map(metric => metric.values.get(id.toLowerCase()) ?? "—")]));
+        }
+      }
+
+      function renderReport(records, response, sourceLabel) {
+        const doc = response?.doc;
+        const dates = [...new Set(records.map(record => record.date))];
+        const period = dates.length === 1 ? dates[0] : `${dates[0]} ~ ${dates.at(-1)}`;
+        const source = sourceLabel ?? (doc ? ["AI 작성", response.model].filter(Boolean).join(" · ") : "입력 기록 요약");
+        title.textContent = doc?.title || "불량 원인 분석 REPORT";
+        document.querySelector("#write-meta").textContent = `${period} · ${records.length}건 · ${source}`;
+        const [purpose, content, results, decision] = ["purpose", "content", "results", "decision"]
+          .map(id => document.getElementById("write-" + id));
+        [purpose, content, results, decision].forEach(section => section.replaceChildren());
+
+        appendText(purpose, "p", doc?.purpose || "발생일별 불량 유형을 확인하고 조사 결과와 후속 조치를 기록합니다.");
+        appendText(purpose, "p", doc?.background);
+        appendList(content, doc?.content ?? []);
+        appendTable(content, "발생 현황 및 조사 근거", ["발생일", "모델", "불량 유형", "공정", "조사 근거"],
+          records.map(({ date, model, cause, process, evidence }) => [date, model, cause, process || "—", evidence || "—"]),
+          "write-record-table");
+        appendTable(content, "BMES 일별 전체 PPM (참고)", ["발생일", "전체 PPM"],
+          dates.filter(date => dailyPpm.has(date)).map(date => [date, dailyPpm.get(date)]));
+
+        appendTable(results, "불량별 분석 결과", ["발생일", "모델", "불량 유형", "분석 결과"],
+          records.map(({ date, model, cause, analysis }) => [date, model, cause, analysis]),
+          "write-record-table");
+        appendMeasurements(results, doc);
+        for (const table of doc?.resultTables ?? []) {
+          appendTable(results, table.caption || "AI 결과 표", table.columns, table.rows);
+          appendText(results, "p", table.source);
+        }
+        appendList(results, doc?.findings ?? []);
+
+        appendText(decision, "p", doc?.conclusion);
+        appendList(decision, doc?.limitations ?? []);
+        appendList(decision, doc?.nextActions ?? []);
+        const actions = records.filter(({ action }) => action);
+        appendList(decision, actions.map(({ date, model, cause, action }) => `${date} · ${model} · ${cause} — ${action}`));
+        if (!decision.childElementCount) appendText(decision, "p", "기록된 후속 조치가 없습니다.");
+
+        report.hidden = false;
+        print.hidden = false;
+      }
+
+      async function requestReport(records) {
+        const inputText = records.map(({ date, model, cause, process, evidence, analysis, action }) => [
+          `Occurrence date: ${date} | Model: ${model} | Defect: ${cause}`,
+          process && `Process: ${process}`,
+          evidence && `Observations and investigation evidence: ${evidence}`,
+          `Author's analysis: ${analysis}`,
+          action && `Planned action: ${action}`
+        ].filter(Boolean).join("\n")).join("\n\n");
+        const extraInstruction = [
+          "Write a defect cause analysis report grouped by occurrence date and defect type. Distinguish observations, confirmed causes and hypotheses. Use only supplied evidence and do not invent measurements or causes.",
+          instruction.value.trim()
+        ].filter(Boolean).join("\n");
+        const response = await fetch("/api/portal/tools/review-report/generate", {
+          method: "POST",
+          credentials: "same-origin",
+          redirect: "error",
+          signal: AbortSignal.timeout(600000),
+          headers: { "Content-Type": "application/json", "X-Requested-With": "PortalGNLAB" },
+          body: JSON.stringify({ report: { inputText, extraInstruction, images: [], revisions: [] } })
+        });
+        if (response.status === 401 || response.status === 403) {
+          throw new Error("Portal 로그인 및 Write 권한을 확인하세요.");
+        }
+        const data = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(data?.error || `Write API 요청에 실패했습니다 (HTTP ${response.status}).`);
+        if (!data?.doc?.title) throw new Error("Write API에서 REPORT를 받지 못했습니다.");
+        return data;
+      }
+
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (controls.disabled) return;
+        const records = [...entries.children].map(entry => Object.fromEntries(
+          [...entry.querySelectorAll("[name]")].map(field => [field.name, field.value.trim()])
+        ));
+        const blank = [...entries.querySelectorAll("[required]")].find(field => !field.value.trim());
+        if (blank) {
+          blank.focus();
+          status.textContent = "발생일, 모델, 불량 유형 및 분석 결과를 입력하세요.";
+          return;
+        }
+        records.sort((a, b) => a.date.localeCompare(b.date));
+        const useAi = canRequestAi && event.submitter !== local;
+        controls.disabled = true;
+        status.textContent = useAi ? "AI가 REPORT를 작성하고 있습니다…" : "";
+        try {
+          const response = useAi ? await requestReport(records) : null;
+          renderReport(records, response);
+          status.textContent = useAi ? "AI 작성 완료 · Portal Write에 저장됨" : "REPORT 생성 완료";
+          if (!report.closest("main").hidden) title.focus();
+        } catch (error) {
+          status.textContent = error instanceof TypeError
+            ? "Write API에 연결할 수 없습니다. Portal에서 로그인한 뒤 다시 시도하세요."
+            : error.name === "TimeoutError" ? "AI 작성 응답 시간이 초과되었습니다." : error.message;
+        } finally {
+          controls.disabled = false;
+        }
+      });
+
+      document.querySelector("#write-add").addEventListener("click", () => addEntry(true));
+      form.addEventListener("input", markEdited);
+      entries.addEventListener("click", event => {
+        const remove = event.target.closest("[data-remove-entry]");
+        if (!remove || entries.children.length === 1) return;
+        const entry = remove.closest("fieldset");
+        const next = entry.nextElementSibling || entry.previousElementSibling;
+        entry.remove();
+        updateEntries();
+        markEdited();
+        next.querySelector("legend").focus();
+      });
+      print.addEventListener("click", () => window.print());
+      addEntry();
+      renderReport(exampleRecords, null, "작성 예시 · 가상 조사 기록");
+    })();
+  </script>
+  <script>
+    (() => {
+      const latestDay = "2026-11-21";
+      // One captured test per station. Earlier rounds are available here as counts only.
+      const qrRecords = [
+        ["286", 1, ["09:52:54", "1.3"], ["10:51:32", "108.6", "117.5", "7.65"], ["09:02:13", -18, 94]],
+        ["472", 2, ["09:53:45", "1.1"], ["10:51:32", "108.9", "117.6", "7.80"], ["09:34:34", -17, 100]],
+        ["425", 1, ["09:51:00", "1.5"], ["10:51:01", "108.2", "117.6", "7.64"], ["09:01:25", -13, 94]],
+        ["531", 1, ["09:54:30", "0.9"], ["10:51:01", "108.6", "117.7", "7.95"], ["09:33:51", -14, 100]],
+        ["378", 1, ["09:56:00", "0.5"], ["10:50:31", "108.4", "117.4", "7.95"], ["09:02:28", -17, 95]],
+        ["552", 1, ["09:54:30", "0.9"], ["10:50:31", "108.2", "117.6", "7.66"], ["09:34:45", -2, 104]],
+        ["192", 1, ["09:57:10", "0.7"], ["10:49:56", "108.2", "117.3", "7.65"], ["09:02:42", -1, 82]],
+        ["569", 1, ["09:55:17", "0.5"], ["10:49:56", "108.7", "117.8", "7.82"], ["09:34:03", -15, 102]],
+        ["139", 1, ["09:51:00", "1.5"], ["10:49:23", "109.1", "117.8", "7.65"], ["09:34:21", -21, 102]],
+        ["483", 1, ["09:55:17", "0.5"], ["10:49:23", "108.7", "117.4", "7.83"], ["09:03:13", -20, 94]],
+        ["314", 1, ["10:05:28", "1.2"], ["10:48:48", "108.3", "117.5", "7.84"], ["09:03:24", -19, 99]],
+        ["395", 1, ["10:05:28", "1.2"], ["10:48:48", "108.7", "117.1", "7.97"], ["09:02:58", -20, 98]],
+        ["602", 0, ["09:57:10", "0.7"], ["17:49:39", "108.6", "117.3", "7.88", "2026-11-20"], ["09:35:13", -14, 101]]
+      ].map(([suffix, earlier, [airTime, airValue], [bakoTime, spl1, spl2, impedance, bakoDay], [gaussTime, gauss1, gauss2]]) => ({
+        id: `J6BKAG1GD03700${suffix}`,
+        earlier,
+        tests: [
+          { time: `${latestDay} ${airTime}`, result: "OK", values: [airValue] },
+          { time: `${bakoDay ?? latestDay} ${bakoTime}`, result: "OK", values: [spl1, spl2, "CLASS1", "CLASS1", impedance] },
+          { time: `${latestDay} ${gaussTime}`, result: "OK", values: [gauss1, gauss2] }
+        ]
+      }));
+
+      const from = document.querySelector("#qr-from");
+      const to = document.querySelector("#qr-to");
+      const limit = document.querySelector("#qr-limit");
+      const model = document.querySelector("#qr-model");
+      const results = [...document.querySelectorAll("#qr-results button")];
+      const rows = document.querySelector("#qr-rows");
+      const count = document.querySelector("#qr-count");
+      const download = document.querySelector("#qr-download");
+      const gaussDialog = document.querySelector("#gauss-dialog");
+      const gaussSeries = [
+        { label: "Value", color: "#0065ae", swatch: "gauss-value", index: 0 },
+        { label: "Value 2", color: "#8142b5", swatch: "gauss-value2", index: 1 }
+      ];
+      const gaussSeriesControls = [...gaussDialog.querySelectorAll("[data-gauss-series]")];
+      const gaussResultControls = [...gaussDialog.querySelectorAll("[data-gauss-result]")];
+      const gaussChart = document.querySelector("#gauss-chart");
+      const gaussFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+      const popupParams = new URLSearchParams(location.search);
+      const gaussWindow = popupParams.get("view") === "gauss";
+      const stationWidths = [3, 7, 4];
+      const stationNames = ["AIRLEAK", "BAKO", "GAUSS"];
+      const gaussStation = stationNames.indexOf("GAUSS");
+      let resultFilter = "all";
+      let displayed = [];
+      let gaussTests = [];
+
+      function testInRange(test, start = from.value, end = to.value) {
+        const day = test.time.slice(0, 10);
+        return day >= start && day <= end;
+      }
+
+      function matchesModel(record, modelCode) {
+        return !modelCode || record.id.slice(10, 12) === modelCode;
+      }
+
+      function getRecordInRange(record) {
+        const tests = record.tests.map(test => testInRange(test) ? test : null);
+        const available = tests.filter(Boolean);
+        return {
+          ...record,
+          tests,
+          last: available.map(test => test.time).sort().at(-1),
+          complete: available.length === tests.length,
+          hasNg: available.some(test => test.result === "NG"),
+          pass: tests.every(test => test?.result === "OK")
+        };
+      }
+
+      function stationValues(test, index) {
+        return test ? [test.result, ...test.values, test.time] : Array(stationWidths[index]).fill("");
+      }
+
+      function renderRow(record) {
+        const missing = stationNames.filter((_, index) => !record.tests[index]);
+        const cells = record.tests.map((test, index) =>
+          stationValues(test, index).map((value, column) => {
+            const isTime = column === stationWidths[index] - 1;
+            const css = column === 0 ? `station-start ${value === "OK" ? "qr-pass" : value === "NG" ? "up" : "muted"}` : isTime ? "number qr-time" : "number";
+            const label = isTime ? value.slice(5) : value;
+            return `<td class="${css}">${label === "" ? "—" : label}</td>`;
+          }).join("")
+        ).join("");
+        return `<tr>
+          <td>${record.earlier ? `+${record.earlier}` : "—"}</td>
+          <th scope="row">${record.id}</th>
+          <td class="number qr-time">${record.last.slice(5)}</td>
+          <td class="${record.pass ? "qr-pass" : "up"}">${record.pass ? "PASS" : "NG"}
+            ${missing.length ? `<span class="row-note">${missing.join(" · ")} 미검사</span>` : ""}
+          </td>
+          ${cells}
+        </tr>`;
+      }
+
+      function renderQr() {
+        const validRange = from.value && to.value && from.value <= to.value;
+        const matching = validRange ? qrRecords
+          .filter(record => matchesModel(record, model.value))
+          .map(getRecordInRange)
+          .filter(record => record.last)
+          .filter(record => resultFilter === "all" || (resultFilter === "ng" ? record.hasNg : record.complete))
+          .sort((a, b) => b.last.localeCompare(a.last)) : [];
+        displayed = matching.slice(0, Number(limit.value));
+        const shown = displayed.length < matching.length
+          ? `${displayed.length}건 표시 · 조건에 맞는 ${matching.length}건`
+          : `상세 기록 ${displayed.length}건`;
+        count.textContent = validRange ? `${shown} / 보관 기록 ${qrRecords.length}건` : "시작일과 종료일을 올바르게 선택해 주세요.";
+        rows.innerHTML = displayed.map(renderRow).join("") ||
+          '<tr><td colspan="18" class="qr-empty">조회 조건에 맞는 상세 기록이 없습니다.</td></tr>';
+        download.disabled = displayed.length === 0;
+      }
+
+      function describeGauss(tests, index) {
+        const values = tests.map(test => test.values[index]).sort((a, b) => a - b);
+        const n = values.length;
+        const mean = values.reduce((sum, value) => sum + value, 0) / n;
+        const variance = n === 1 ? 0 : values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (n - 1);
+        const percentile = fraction => {
+          const position = (n - 1) * fraction;
+          const low = Math.floor(position);
+          return values[low] + (values[Math.ceil(position)] - values[low]) * (position - low);
+        };
+        return {
+          n, mean, sigma: Math.sqrt(variance), min: values[0], max: values.at(-1),
+          q1: percentile(0.25), median: percentile(0.5), q3: percentile(0.75)
+        };
+      }
+
+      function drawGauss(tests, series) {
+        const ctx = gaussChart.getContext("2d");
+        ctx.setTransform(2, 0, 0, 2, 0, 0);
+        ctx.clearRect(0, 0, gaussChart.width / 2, gaussChart.height / 2);
+        const top = 32;
+        const bottom = 320;
+        const left = 56;
+        const scatterWidth = 660;
+        const distributionLeft = 755;
+        const distributionWidth = 310;
+        const minimum = Math.min(...series.map(({ min, mean, sigma }) => Math.min(min, mean - 3 * sigma)));
+        const maximum = Math.max(...series.map(({ max, mean, sigma }) => Math.max(max, mean + 3 * sigma)));
+        const step = Math.max(5, Math.ceil((maximum - minimum) / 6 / 5) * 5);
+        const low = Math.floor((minimum - 1) / step) * step;
+        const high = Math.ceil((maximum + 1) / step) * step;
+        const y = value => bottom - (value - low) / (high - low) * (bottom - top);
+        const line = (x1, y1, x2, y2, stroke) => {
+          ctx.strokeStyle = stroke;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        };
+        const label = (value, x, ordinate, align = "center", color = "#52697a") => {
+          ctx.textAlign = align;
+          ctx.fillStyle = color;
+          ctx.fillText(value, x, ordinate);
+        };
+
+        ctx.font = '13px "Malgun Gothic", sans-serif';
+        label("측정값", left, 20, "left");
+        label("정규분포 · 상자 그림", distributionLeft, 20, "left");
+        for (let tick = low; tick <= high; tick += step) {
+          line(left, y(tick), left + scatterWidth, y(tick), "#d9e7ef");
+          line(distributionLeft, y(tick), distributionLeft + distributionWidth, y(tick), "#d9e7ef");
+          label(tick, left - 9, y(tick) + 4, "right");
+        }
+        ctx.strokeStyle = "#b7cad8";
+        ctx.strokeRect(left, top, scatterWidth, bottom - top);
+        ctx.strokeRect(distributionLeft, top, distributionWidth, bottom - top);
+
+        const days = [...new Set(tests.map(test => test.time.slice(0, 10)))].sort();
+        const dayWidth = scatterWidth / days.length;
+        days.forEach((day, dayIndex) => {
+          const startX = left + dayIndex * dayWidth;
+          if (dayIndex) line(startX, top, startX, bottom, "#d9e7ef");
+          const dayTests = tests.filter(test => test.time.startsWith(day));
+          label(`${day.slice(5)} · ${dayTests.length}건`, startX + dayWidth / 2, bottom + 23);
+          series.forEach(({ index, color }, slot) => {
+            const lane = dayWidth / series.length;
+            const center = startX + (slot + 0.5) * lane;
+            const spacing = Math.min(14, lane * 0.72 / dayTests.length);
+            ctx.fillStyle = color;
+            ctx.globalAlpha = 0.7;
+            for (const [offset, test] of dayTests.entries()) {
+              ctx.beginPath();
+              ctx.arc(center + (offset - (dayTests.length - 1) / 2) * spacing, y(test.values[index]), 4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+          });
+        });
+        label("검사일", left + scatterWidth / 2, bottom + 44);
+
+        series.forEach((item, slot) => {
+          const { color, mean, sigma, min, max, q1, median, q3 } = item;
+          ctx.setLineDash([5, 4]);
+          line(left, y(mean), left + scatterWidth, y(mean), color);
+          ctx.setLineDash([]);
+          const width = distributionWidth / series.length;
+          const startX = distributionLeft + slot * width;
+          const curveX = startX + width * 0.1;
+          if (sigma > 0) {
+            ctx.strokeStyle = color;
+            ctx.beginPath();
+            for (let point = 0; point <= 90; point++) {
+              const value = low + (high - low) * point / 90;
+              const x = curveX + width * 0.37 * Math.exp(-0.5 * ((value - mean) / sigma) ** 2);
+              if (point === 0) ctx.moveTo(x, y(value));
+              else ctx.lineTo(x, y(value));
+            }
+            ctx.stroke();
+          }
+          const boxX = startX + width * 0.7;
+          line(boxX, y(min), boxX, y(max), color);
+          for (const value of [min, max]) line(boxX - 8, y(value), boxX + 8, y(value), color);
+          ctx.fillStyle = "white";
+          ctx.fillRect(boxX - 14, y(q3), 28, Math.max(1, y(q1) - y(q3)));
+          ctx.strokeStyle = color;
+          ctx.strokeRect(boxX - 14, y(q3), 28, Math.max(1, y(q1) - y(q3)));
+          line(boxX - 14, y(median), boxX + 14, y(median), color);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(boxX, y(mean), 3, 0, Math.PI * 2);
+          ctx.fill();
+          label(item.label, boxX, bottom + 23, "center", color);
+          label(`IQR ${gaussFormat.format(q3 - q1)}`, boxX, bottom + 42);
+        });
+      }
+
+      function renderGauss() {
+        const ngOnly = gaussResultControls[1].getAttribute("aria-pressed") === "true";
+        const tests = ngOnly ? gaussTests.filter(test => test.result === "NG") : gaussTests;
+        const empty = document.querySelector("#gauss-empty");
+        empty.hidden = tests.length > 0;
+        document.querySelector("#gauss-results").hidden = tests.length === 0;
+        if (!tests.length) {
+          empty.textContent = ngOnly ? "조건에 맞는 GAUSS NG 검사 기록이 없습니다." : "조건에 맞는 GAUSS 검사 기록이 없습니다.";
+          return;
+        }
+        const series = gaussSeries.filter(({ index }) =>
+          gaussSeriesControls[index].getAttribute("aria-pressed") === "true"
+        ).map(item => ({ ...item, ...describeGauss(tests, item.index) }));
+        const ngCount = tests.filter(test => test.result === "NG").length;
+        document.querySelector("#gauss-stat-rows").innerHTML = series.map(item => {
+          const { n, mean, sigma, median, q1, q3, min, max, label, swatch } = item;
+          const values = [n, mean, sigma, median, q1, q3, min, max, max - min, q3 - q1];
+          return `<tr><th scope="row"><span class="gauss-color ${swatch}"></span>${label}</th>
+            ${values.map(value => `<td class="number">${gaussFormat.format(value)}</td>`).join("")}
+            <td class="number">${format.format(ngCount)} · ${format.format(ngCount / n * 1000000)}</td></tr>`;
+        }).join("");
+        drawGauss(tests, series);
+      }
+
+      function loadGauss(params) {
+        const start = params.get("from") ?? from.value;
+        const end = params.get("to") ?? to.value;
+        const modelCode = params.get("model") ?? "";
+        const max = [...limit.options].find(option => option.value === params.get("max"))?.value ?? limit.value;
+        gaussTests = start && end && start <= end ? qrRecords
+          .filter(record => matchesModel(record, modelCode))
+          .map(record => record.tests[gaussStation])
+          .filter(test => testInRange(test, start, end))
+          .sort((a, b) => b.time.localeCompare(a.time))
+          .slice(0, Number(max)) : [];
+        const modelLabel = [...model.options].find(option => option.value === modelCode)?.textContent || "선택 모델";
+        document.querySelector("#gauss-scope").textContent =
+          `${start || "—"} ~ ${end || "—"} · ${modelLabel} · 보관 검사 ${gaussTests.length}건`;
+        for (const button of gaussSeriesControls) button.setAttribute("aria-pressed", "true");
+        for (const button of gaussResultControls) button.setAttribute("aria-pressed", String(button.dataset.gaussResult === "all"));
+        renderGauss();
+      }
+
+      for (const button of document.querySelectorAll("[data-open-gauss]")) {
+        button.addEventListener("click", () => {
+          const url = new URL(location.href);
+          const params = new URLSearchParams({ view: "gauss", from: from.value, to: to.value, model: model.value, max: limit.value });
+          url.search = params.toString();
+          url.hash = "";
+          const popup = window.open(url, "portalgnlab-gauss", "popup,width=1240,height=850");
+          if (popup) {
+            popup.focus();
+            return;
+          }
+          loadGauss(params);
+          gaussDialog.showModal();
+        });
+      }
+      for (const button of gaussSeriesControls) {
+        button.addEventListener("click", () => {
+          const pressed = button.getAttribute("aria-pressed") === "true";
+          if (pressed && gaussSeriesControls.filter(control => control.getAttribute("aria-pressed") === "true").length === 1) return;
+          button.setAttribute("aria-pressed", String(!pressed));
+          renderGauss();
+        });
+      }
+      for (const button of gaussResultControls) {
+        button.addEventListener("click", () => {
+          for (const control of gaussResultControls) control.setAttribute("aria-pressed", String(control === button));
+          renderGauss();
+        });
+      }
+      document.querySelector("#gauss-close").addEventListener("click", () => {
+        if (!gaussWindow) {
+          gaussDialog.close();
+        } else if (window.opener) {
+          window.close();
+        } else {
+          const url = new URL(location.href);
+          url.search = "";
+          url.hash = "qr-analysis";
+          location.replace(url);
+        }
+      });
+
+      [from, to, limit, model].forEach(control => control.addEventListener("change", renderQr));
+      for (const button of results) {
+        button.addEventListener("click", () => {
+          resultFilter = button.dataset.result;
+          results.forEach(option => option.setAttribute("aria-pressed", String(option === button)));
+          renderQr();
+        });
+      }
+      document.querySelector("#qr-ranges").addEventListener("click", event => {
+        const button = event.target.closest("button[data-days]");
+        if (!button) return;
+        const date = new Date(latestDay);
+        date.setUTCDate(date.getUTCDate() - Number(button.dataset.days) + 1);
+        from.value = date.toISOString().slice(0, 10);
+        to.value = latestDay;
+        renderQr();
+      });
+      download.addEventListener("click", () => {
+        const headers = [
+          "이전 검사", "Product ID", "최종 검사 시각", "종합 판정",
+          "AIRLEAK 판정", "AIRLEAK 측정값 (Pa/s)", "AIRLEAK 검사 시각",
+          "BAKO 판정", "BAKO SPL1", "BAKO SPL2", "BAKO THD", "BAKO ImpLimit", "BAKO Imp2kHz", "BAKO 검사 시각",
+          "GAUSS 판정", "GAUSS 측정값 1", "GAUSS 측정값 2", "GAUSS 검사 시각"
+        ];
+        const records = displayed.map(record => [
+          record.earlier, record.id, record.last, record.pass ? "PASS" : "NG",
+          ...record.tests.flatMap(stationValues)
+        ]);
+        const csv = [headers, ...records].map(record =>
+          record.map(value => `"${String(value).replaceAll('"', '""')}"`).join(",")
+        ).join("\r\n");
+        const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `qr-analysis-${from.value}_${to.value}.csv`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+      if (gaussWindow) {
+        document.body.classList.add("gauss-window");
+        document.title = "PortalGNLAB | GAUSS 산점도";
+        loadGauss(popupParams);
+        gaussDialog.show();
+      } else {
+        renderQr();
+      }
+    })();
+  </script>
+</body>
+</html>
